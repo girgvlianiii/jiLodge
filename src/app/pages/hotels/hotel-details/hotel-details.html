@@ -1,0 +1,146 @@
+<main class="hotel-details">
+  @if (isLoading()) {
+    <div class="state-message">
+      <span class="loader"></span>
+      <p>Loading hotel details...</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="state-message error">
+      <h2>Something went wrong</h2>
+      <p>{{ errorMessage() }}</p>
+      <a routerLink="/hotels">Back to hotels</a>
+    </div>
+  } @else if (hotel(); as hotel) {
+    <div class="container">
+      <a routerLink="/hotels" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to hotels
+      </a>
+
+      <!-- Hotel heading -->
+      <section class="hotel-header">
+        <div class="hotel-heading">
+          <h1>{{ hotel.name }}</h1>
+
+          <div class="stars">
+            @for (star of [].constructor(hotel.starRating); track $index) {
+              <i class="fa-solid fa-star"></i>
+            }
+          </div>
+
+          <div class="location">
+            <i class="fa-solid fa-location-dot"></i>
+            {{ hotel.address.street }}, {{ hotel.address.city }},
+            {{ hotel.address.country }}
+          </div>
+        </div>
+
+        <div class="rating">
+          <div class="rating-score">
+            {{ hotel.averageRating | number: '1.1-1' }}
+          </div>
+
+          <div class="rating-info">
+            <strong>Guest rating</strong>
+            <span>{{ hotel.reviewCount }} reviews</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Image gallery -->
+      <section class="gallery">
+        <div class="main-image">
+          <img [src]="hotel.thumbnail" [alt]="hotel.name" />
+        </div>
+
+        <div class="gallery-grid">
+          @for (image of hotel.gallery.slice(0, 4); track image) {
+            <div class="gallery-image">
+              <img [src]="image" [alt]="hotel.name" />
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Main content -->
+      <div class="content-layout">
+        <div class="main-content">
+          <!-- Description -->
+          <section class="info-section">
+            <div class="section-heading">
+              <h2>About this hotel</h2>
+            </div>
+
+            <p class="description">{{ hotel.description }}</p>
+          </section>
+
+          <!-- Hotel specifications -->
+          <section class="info-section">
+            <div class="section-heading">
+              <h2>Hotel amenities</h2>
+              <p>Everything this hotel has to offer.</p>
+            </div>
+
+            <div class="amenities">
+              @for (amenity of amenities; track amenity.key) {
+                @if (hotel.specifications[amenity.key]) {
+                  <div class="amenity">
+                    <i class="fa-solid" [ngClass]="amenity.icon"></i>
+                    <span>{{ amenity.label }}</span>
+                  </div>
+                }
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- Contact card -->
+        <aside class="contact-card">
+          <h3>Hotel information</h3>
+
+          <div class="contact-item">
+            <i class="fa-solid fa-phone"></i>
+            <div>
+              <span>Phone number</span>
+              <strong>{{ hotel.phoneNumber }}</strong>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <i class="fa-solid fa-envelope"></i>
+            <div>
+              <span>Email address</span>
+              <strong>{{ hotel.email }}</strong>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <i class="fa-solid fa-door-open"></i>
+            <div>
+              <span>Available rooms</span>
+              <strong>{{ hotel.roomCount }} rooms</strong>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <i class="fa-solid fa-map-pin"></i>
+            <div>
+              <span>Postal code</span>
+              <strong>{{ hotel.address.zipCode }}</strong>
+            </div>
+          </div>
+
+          @if (hotel.address.state) {
+            <div class="contact-item">
+              <i class="fa-solid fa-map"></i>
+              <div>
+                <span>State</span>
+                <strong>{{ hotel.address.state }}</strong>
+              </div>
+            </div>
+          }
+        </aside>
+      </div>
+    </div>
+  }
+</main>

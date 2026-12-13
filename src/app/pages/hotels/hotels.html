@@ -1,6 +1,4 @@
-
 <main class="hotels">
-
   <!-- HERO -->
   <section class="hotels__hero">
     <div class="hotels__hero-content">
@@ -12,8 +10,8 @@
       </h1>
 
       <p>
-        Explore beautiful stays, discover new destinations,
-        and find the perfect hotel for your next journey.
+        Explore beautiful stays, discover new destinations, and find the perfect hotel for your next
+        journey.
       </p>
 
       <div class="hotels__search">
@@ -27,16 +25,13 @@
           (keydown.enter)="searchHotels()"
         />
 
-        <button (click)="searchHotels()">
-          Search
-        </button>
+        <button (click)="searchHotels()">Search</button>
       </div>
     </div>
   </section>
 
   <!-- MAIN CONTENT -->
   <section class="hotels__content">
-
     <div class="hotels__heading">
       <div>
         <span class="hotels__eyebrow">EXPLORE OUR COLLECTION</span>
@@ -44,25 +39,16 @@
         <p>Find the perfect stay for your next adventure.</p>
       </div>
 
-      <span class="hotels__count">
-        {{ totalCount() }} hotels found
-      </span>
+      <span class="hotels__count"> {{ totalCount() }} hotels found </span>
     </div>
 
     <div class="hotels__layout">
-
       <!-- FILTERS -->
       <aside class="filters">
-
         <div class="filters__header">
           <h3>Filters</h3>
 
-          <button
-            class="filters__reset"
-            (click)="resetFilters()"
-          >
-            Reset all
-          </button>
+          <button class="filters__reset" (click)="resetFilters()">Reset all</button>
         </div>
 
         <!-- LOCATION -->
@@ -96,7 +82,9 @@
           <select
             id="minStars"
             [value]="minStarRating() ?? ''"
-            (change)="minStarRating.set($any($event.target).value ? +$any($event.target).value : undefined)"
+            (change)="
+              minStarRating.set($any($event.target).value ? +$any($event.target).value : undefined)
+            "
           >
             <option value="">Any</option>
             <option value="1">1 star</option>
@@ -110,7 +98,9 @@
           <select
             id="maxStars"
             [value]="maxStarRating() ?? ''"
-            (change)="maxStarRating.set($any($event.target).value ? +$any($event.target).value : undefined)"
+            (change)="
+              maxStarRating.set($any($event.target).value ? +$any($event.target).value : undefined)
+            "
           >
             <option value="">Any</option>
             <option value="1">1 star</option>
@@ -129,7 +119,9 @@
           <select
             id="minRating"
             [value]="minRating() ?? ''"
-            (change)="minRating.set($any($event.target).value ? +$any($event.target).value : undefined)"
+            (change)="
+              minRating.set($any($event.target).value ? +$any($event.target).value : undefined)
+            "
           >
             <option value="">Any rating</option>
             <option value="1">1+</option>
@@ -143,7 +135,9 @@
           <select
             id="maxRating"
             [value]="maxRating() ?? ''"
-            (change)="maxRating.set($any($event.target).value ? +$any($event.target).value : undefined)"
+            (change)="
+              maxRating.set($any($event.target).value ? +$any($event.target).value : undefined)
+            "
           >
             <option value="">Any rating</option>
             <option value="1">1</option>
@@ -158,10 +152,7 @@
         <div class="filters__group">
           <h4>Sort by</h4>
 
-          <select
-            [value]="sortBy()"
-            (change)="sortBy.set($any($event.target).value)"
-          >
+          <select [value]="sortBy()" (change)="sortBy.set($any($event.target).value)">
             <option value="">Default</option>
             <option value="averageRating">Guest rating</option>
             <option value="starRating">Hotel stars</option>
@@ -178,61 +169,44 @@
           </label>
         </div>
 
-        <button
-          class="filters__apply"
-          (click)="currentPage.set(1); filterHotels()"
-        >
+        <button class="filters__apply" (click)="currentPage.set(1); filterHotels()">
           Apply filters
         </button>
-
       </aside>
 
       <!-- HOTEL LIST -->
       <div class="hotels__results">
-
         @if (isLoading()) {
           <div class="hotels__state">
             <div class="hotels__spinner"></div>
             <p>Finding beautiful places to stay...</p>
           </div>
-        }
 
-        @else if (errorMessage()) {
+        } @else if (errorMessage()) {
           <div class="hotels__state hotels__state--error">
             <h3>Something went wrong</h3>
             <p>{{ errorMessage() }}</p>
             <button (click)="getHotels()">Try again</button>
           </div>
-        }
 
-        @else if (hotels().length === 0) {
+        } @else if (hotels().length === 0) {
           <div class="hotels__state">
             <h3>No hotels found</h3>
             <p>Try changing your search or filters.</p>
             <button (click)="resetFilters()">Clear filters</button>
           </div>
-        }
 
-        @else {
+        } @else {
           <div class="hotels__grid">
-
             @for (hotel of hotels(); track hotel.id) {
               <article class="hotel-card">
-
                 <div class="hotel-card__image">
-                  <img
-                    [src]="hotel.thumbnail"
-                    [alt]="hotel.name"
-                    loading="lazy"
-                  />
+                  <img [src]="hotel.thumbnail" [alt]="hotel.name" loading="lazy" />
 
-                  <span class="hotel-card__stars">
-                    {{ hotel.starRating }} ★
-                  </span>
+                  <span class="hotel-card__stars"> {{ hotel.starRating }} ★ </span>
                 </div>
 
                 <div class="hotel-card__body">
-
                   <div class="hotel-card__location">
                     <span>⌖</span>
                     {{ hotel.address.city }},
@@ -243,58 +217,38 @@
 
                   <div class="hotel-card__rating">
                     <span class="hotel-card__rating-score">
-                      {{ hotel.averageRating | number:'1.1-1' }}
+                      {{ hotel.averageRating | number: '1.1-1' }}
                     </span>
 
                     <span class="hotel-card__rating-star">★</span>
 
-                    <span class="hotel-card__reviews">
-                      ({{ hotel.reviewCount }} reviews)
-                    </span>
+                    <span class="hotel-card__reviews"> ({{ hotel.reviewCount }} reviews) </span>
                   </div>
 
                   <div class="hotel-card__footer">
-                    <span>
-                      {{ hotel.roomCount }} rooms
-                    </span>
+                    <span> {{ hotel.roomCount }} rooms </span>
 
-                    <button type="button">
+                    <button type="button" (click)="goToDetails(hotel.id)">
                       Explore hotel
                       <span>→</span>
                     </button>
                   </div>
-
                 </div>
               </article>
             }
-
           </div>
 
           <!-- PAGINATION -->
           <div class="hotels__pagination">
-
-            <button
-              [disabled]="currentPage() === 1"
-              (click)="previousPage()"
-            >
-              ← Previous
-            </button>
+            <button [disabled]="currentPage() === 1" (click)="previousPage()">← Previous</button>
 
             <span>
-              Page <strong>{{ currentPage() }}</strong>
-              of <strong>{{ totalPages() }}</strong>
+              Page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages() }}</strong>
             </span>
 
-            <button
-              [disabled]="currentPage() >= totalPages()"
-              (click)="nextPage()"
-            >
-              Next →
-            </button>
-
+            <button [disabled]="currentPage() >= totalPages()" (click)="nextPage()">Next →</button>
           </div>
         }
-
       </div>
     </div>
   </section>

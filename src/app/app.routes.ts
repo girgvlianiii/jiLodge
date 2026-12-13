@@ -36,6 +36,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/profile/profile').then((p) => p.Profile),
   },
   { path: 'hotels', loadComponent: () => import('./pages/hotels/hotels').then((p) => p.Hotels) },
+  {
+    path: 'hotels/:id',
+    loadComponent: () =>
+      import('./pages/hotels/hotel-details/hotel-details').then((p) => p.HotelDetails),
+  },
 
   {
     path: '**',

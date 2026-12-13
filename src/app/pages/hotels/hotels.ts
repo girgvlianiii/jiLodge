@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HotelsService } from '../../core/services/hotels-service';
 import { Hotel, HotelFilter } from '../../core/models/hotel-models';
+import { Router } from '@angular/router';
 
 type HotelsMode = 'all' | 'search' | 'filter';
 
@@ -14,6 +15,7 @@ type HotelsMode = 'all' | 'search' | 'filter';
 })
 export class Hotels implements OnInit {
   private hotelsService = inject(HotelsService);
+  private router = inject(Router);
 
   hotels = signal<Hotel[]>([]);
 
@@ -145,5 +147,9 @@ export class Hotels implements OnInit {
     this.currentPage.set(1);
 
     this.getHotels();
+  }
+
+  goToDetails(hotelId: number): void {
+    this.router.navigate(['/hotels', hotelId]);
   }
 }
