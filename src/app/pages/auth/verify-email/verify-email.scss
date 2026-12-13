@@ -1,0 +1,512 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fff9f5;
+  color: #302012;
+
+  // LEFT PANEL
+  &__form-panel {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 3.5rem;
+    background:
+      linear-gradient(rgba(28, 15, 5, 0.78),
+        rgba(28, 15, 5, 0.9)),
+      url('/images/hotel1.jpg') center/cover no-repeat;
+    color: #fff9f5;
+    animation: slideInY 0.7s ease both;
+  }
+
+  &__resend {
+    margin-top: -0.5rem;
+    margin-bottom: 1.5rem;
+    color: #745f4e;
+    font-size: 0.82rem;
+    text-align: center;
+
+    button {
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #97342c;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  // TOPBAR
+  &__topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: rgba(255, 249, 245, 0.75);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.25s ease;
+
+    i {
+      font-size: 0.8rem;
+    }
+
+    &:hover {
+      color: #e99573;
+    }
+  }
+
+  &__step {
+    font-size: 0.7rem;
+    letter-spacing: 0.13em;
+    font-weight: 700;
+    color: rgba(255, 249, 245, 0.55);
+  }
+
+  // FORM WRAPPER
+  &__form-wrapper {
+    width: 100%;
+    max-width: 460px;
+    margin: auto;
+    padding: 3rem 0;
+    animation: fadeUp 0.8s ease 0.15s both;
+  }
+
+  // HEADING
+  &__heading {
+    margin-bottom: 2.5rem;
+
+    h1 {
+      margin: 0.8rem 0 1rem;
+      font-size: clamp(2.3rem, 4vw, 3.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.055em;
+      font-weight: 700;
+
+      span {
+        display: block;
+        color: #e99573;
+      }
+    }
+
+    p {
+      max-width: 390px;
+      color: rgba(255, 249, 245, 0.65);
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+  }
+
+  &__eyebrow {
+    display: inline-block;
+    color: #e99573;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+  }
+
+  // FORM
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+
+    label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: rgba(255, 249, 245, 0.9);
+    }
+  }
+
+  &__input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    i {
+      position: absolute;
+      left: 0;
+      color: rgba(255, 249, 245, 0.45);
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.9rem 0 0.9rem 2rem;
+      border: none;
+      border-bottom: 1px solid rgba(255, 249, 245, 0.25);
+      outline: none;
+      background: transparent;
+      color: #fff9f5;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.25s ease;
+
+      &::placeholder {
+        color: rgba(255, 249, 245, 0.35);
+      }
+
+      &:focus {
+        border-color: #e99573;
+      }
+    }
+
+    &:focus-within {
+      i {
+        color: #e99573;
+      }
+    }
+  }
+
+  // CODE INPUT
+  &__code-input {
+    input {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.65rem;
+      text-align: center;
+      padding-left: 2rem;
+
+      &::placeholder {
+        letter-spacing: 0.65rem;
+      }
+    }
+  }
+
+  &__hint {
+    color: rgba(255, 249, 245, 0.45);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  // VALIDATION
+  &__error {
+    color: #ff9b86;
+    font-size: 0.75rem;
+  }
+
+  // ALERTS
+  &__alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+
+    i {
+      margin-top: 0.1rem;
+    }
+
+    &--error {
+      color: #ffb4a5;
+      background: rgba(220, 65, 65, 0.13);
+      border: 1px solid rgba(255, 120, 100, 0.2);
+    }
+
+    &--success {
+      color: #a7e8bb;
+      background: rgba(65, 180, 110, 0.13);
+      border: 1px solid rgba(100, 220, 140, 0.2);
+    }
+  }
+
+  // SUBMIT BUTTON
+  &__submit {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    padding: 1.05rem 1.5rem;
+    margin-top: 0.4rem;
+    border: none;
+    border-radius: 5px;
+    background: #e99573;
+    color: #302012;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background 0.25s ease,
+      transform 0.25s ease;
+
+    i {
+      font-size: 0.8rem;
+      transition: transform 0.25s ease;
+    }
+
+    &:hover:not(:disabled) {
+      background: #f2a98a;
+      transform: translateY(-2px);
+
+      i {
+        transform: translateX(4px);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+
+  &__spinner {
+    width: 17px;
+    height: 17px;
+    border: 2px solid rgba(48, 32, 18, 0.25);
+    border-top-color: #302012;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  // BOTTOM LOGIN
+  &__login {
+    margin-top: 2rem;
+    text-align: center;
+
+    p {
+      color: rgba(255, 249, 245, 0.55);
+      font-size: 0.85rem;
+    }
+
+    a {
+      margin-left: 0.3rem;
+      color: #e99573;
+      font-weight: 700;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  // FOOTER
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    color: rgba(255, 249, 245, 0.35);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  // RIGHT VISUAL
+  &__visual {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3.5rem;
+    overflow: hidden;
+    color: #fff9f5;
+    background: url('/images/hotel2.jpg') center/cover no-repeat;
+    animation: fadeIn 1s ease both;
+  }
+
+  &__visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+        rgba(28, 15, 5, 0.15) 0%,
+        rgba(28, 15, 5, 0.2) 35%,
+        rgba(28, 15, 5, 0.78) 100%);
+  }
+
+  &__visual-content {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    margin: auto 0;
+    animation: fadeUp 1s ease 0.3s both;
+
+    h2 {
+      margin: 1.2rem 0;
+      font-size: clamp(2.5rem, 4.5vw, 4.3rem);
+      line-height: 1.08;
+      letter-spacing: -0.055em;
+
+      span {
+        display: block;
+        color: #f2b18e;
+      }
+    }
+
+    p {
+      max-width: 380px;
+      color: rgba(255, 249, 245, 0.75);
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+  }
+
+  &__visual-eyebrow {
+    color: #f2b18e;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+  }
+
+  &__visual-bottom {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: rgba(255, 249, 245, 0.65);
+
+    span:first-child {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: #fff9f5;
+    }
+  }
+}
+
+// ANIMATIONS
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInY {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// RESPONSIVE
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+
+    &__form-panel {
+      padding: 2rem 2.5rem;
+    }
+
+    &__visual {
+      display: none;
+    }
+
+    &__form-wrapper {
+      max-width: 500px;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .auth {
+    &__form-panel {
+      padding: 1.5rem;
+    }
+
+    &__step {
+      font-size: 0.58rem;
+    }
+
+    &__form-wrapper {
+      padding: 3rem 0;
+    }
+
+    &__heading {
+      h1 {
+        font-size: 2.5rem;
+      }
+
+      p {
+        font-size: 0.88rem;
+      }
+    }
+
+    &__code-input {
+      input {
+        font-size: 1.2rem;
+        letter-spacing: 0.5rem;
+      }
+    }
+
+    &__footer {
+      font-size: 0.5rem;
+    }
+  }
+}
+
+// ACCESSIBILITY
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

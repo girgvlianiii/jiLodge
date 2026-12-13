@@ -1,1 +1,170 @@
-<p>login works!</p>
+
+<main class="auth">
+
+  <!-- LEFT PANEL -->
+  <section class="auth__form-panel">
+
+    <div class="auth__topbar">
+      <a routerLink="/" class="auth__back">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to home</span>
+      </a>
+
+      <span class="auth__step">WELCOME BACK</span>
+    </div>
+
+    <div class="auth__form-wrapper">
+
+      <div class="auth__heading">
+        <span class="auth__eyebrow">YOUR NEXT CHAPTER AWAITS</span>
+
+        <h1>
+          Welcome
+          <span>back.</span>
+        </h1>
+
+        <p>
+          Sign in to continue exploring exceptional stays
+          and make your next journey unforgettable.
+        </p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <!-- EMAIL -->
+        <div class="auth__field">
+          <label for="email">Email address</label>
+
+          <div class="auth__input-wrapper">
+            <i class="fa-regular fa-envelope"></i>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Enter your email address"
+              autocomplete="email"
+            />
+          </div>
+
+          @if (
+            loginForm.controls.email.touched &&
+            loginForm.controls.email.invalid
+          ) {
+            <span class="auth__error">
+              Please enter a valid email address.
+            </span>
+          }
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="auth__field">
+          <label for="password">Password</label>
+
+          <div class="auth__input-wrapper">
+            <i class="fa-solid fa-lock"></i>
+
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+          </div>
+
+          @if (
+            loginForm.controls.password.touched &&
+            loginForm.controls.password.invalid
+          ) {
+            <span class="auth__error">
+              Password is required.
+            </span>
+          }
+        </div>
+
+        <!-- FORGOT PASSWORD -->
+        <div class="auth__forgot">
+          <a routerLink="/auth/forgot-password">
+            Forgot password?
+          </a>
+        </div>
+
+        <!-- API MESSAGES -->
+        @if (errorMessage()) {
+          <div class="auth__alert auth__alert--error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        @if (successMessage()) {
+          <div class="auth__alert auth__alert--success">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>{{ successMessage() }}</span>
+          </div>
+        }
+
+        <!-- SUBMIT -->
+        <button
+          type="submit"
+          class="auth__submit"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="auth__spinner"></span>
+            <span>Signing in...</span>
+          } @else {
+            <span>Sign in</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          }
+        </button>
+
+      </form>
+
+      <!-- REGISTER LINK -->
+      <div class="auth__login">
+        <p>
+          Don't have an account?
+          <a routerLink="/auth/register">Create one</a>
+        </p>
+      </div>
+
+    </div>
+
+    <div class="auth__footer">
+      <span>© 2026 jiLodge. All rights reserved.</span>
+      <span>MADE FOR YOUR NEXT CHAPTER</span>
+    </div>
+
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="auth__visual">
+
+    <div class="auth__visual-overlay"></div>
+
+    <div class="auth__visual-content">
+      <span class="auth__visual-eyebrow">
+        GOOD TO HAVE YOU BACK
+      </span>
+
+      <h2>
+        The world is waiting.
+        <span>Where will you stay next?</span>
+      </h2>
+
+      <p>
+        From hidden escapes to extraordinary destinations,
+        your next memorable stay is just around the corner.
+      </p>
+    </div>
+
+    <div class="auth__visual-bottom">
+      <span>JILODGE</span>
+      <span>STAY SOMEWHERE SPECIAL.</span>
+    </div>
+
+  </section>
+
+</main>

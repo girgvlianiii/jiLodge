@@ -47,3 +47,11 @@ export interface ResendEmailResponse {
   data: number;
   meta: ApiMeta;
 }
+
+
+// ======= RESET PASSWORD =======
+
+export interface ResetPasswordResponse {
+  token: string,
+  password: string
+}

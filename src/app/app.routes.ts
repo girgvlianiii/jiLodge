@@ -14,8 +14,14 @@ export const routes: Routes = [
         path: 'verify-email',
         loadComponent: () => import('./pages/auth/verify-email/verify-email').then((m) => m.VerifyEmail),
       },
+      { path: 'login', loadComponent: () => import('./pages/auth/login/login').then((p) => p.Login) },
+      {
+        path: 'forgot-password', loadComponent: () => import('./pages/auth/forgot-password/forgot-password').then((p) => p.ForgotPassword)
+      },
+      { path: 'reset-password', loadComponent: () => import('./pages/auth/reset-password/reset-password').then((p) => p.ResetPassword) },
     ],
   },
+  { path: "profile", loadComponent: () => import('./pages/profile/profile').then((p) => p.Profile) },
 
   {
     path: '**',

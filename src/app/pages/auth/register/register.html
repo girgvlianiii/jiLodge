@@ -49,9 +49,7 @@
 
             @if (registerForm.controls.firstName.touched && registerForm.controls.firstName.hasError('required')) {
               <span class="auth__field-error">First name is required.</span>
-            }
-
-            @else if (registerForm.controls.firstName.hasError('minlength')) {
+            } @else if (registerForm.controls.firstName.touched && registerForm.controls.firstName.hasError('minlength')) {
               <span class="auth__field-error">At least 2 characters required.</span>
             }
           </div>
@@ -70,9 +68,7 @@
 
             @if (registerForm.controls.lastName.touched && registerForm.controls.lastName.hasError('required')) {
               <span class="auth__field-error">Last name is required.</span>
-            }
-
-            @else if (registerForm.controls.lastName.hasError('minlength')) {
+            } @else if (registerForm.controls.lastName.touched && registerForm.controls.lastName.hasError('minlength')) {
               <span class="auth__field-error">At least 2 characters required.</span>
             }
           </div>
@@ -94,9 +90,7 @@
 
           @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('required')) {
             <span class="auth__field-error">Email is required.</span>
-          }
-
-          @else if (registerForm.controls.email.hasError('email')) {
+          } @else if (registerForm.controls.email.touched && registerForm.controls.email.hasError('email')) {
             <span class="auth__field-error">Please enter a valid email address.</span>
           }
         </div>
@@ -116,9 +110,7 @@
 
           @if (registerForm.controls.password.touched && registerForm.controls.password.hasError('required')) {
             <span class="auth__field-error">Password is required.</span>
-          }
-
-          @else if (registerForm.controls.password.hasError('pattern')) {
+          } @else if (registerForm.controls.password.touched && registerForm.controls.password.hasError('pattern')) {
             <span class="auth__field-error">
               Password must have at least 8 characters, one uppercase letter, one digit and one special character.
             </span>
@@ -133,18 +125,18 @@
         </p>
 
         <!-- API ERROR -->
-        @if (errorMessage) {
+        @if (errorMessage()) {
           <div class="auth__alert auth__alert--error" role="alert">
             <i class="fa-solid fa-circle-exclamation"></i>
-            <span>{{ errorMessage }}</span>
+            <span>{{ errorMessage() }}</span>
           </div>
         }
 
         <!-- SUCCESS -->
-        @if (successMessage) {
+        @if (successMessage()) {
           <div class="auth__alert auth__alert--success" role="status">
             <i class="fa-solid fa-circle-check"></i>
-            <span>{{ successMessage }}</span>
+            <span>{{ successMessage() }}</span>
           </div>
         }
 
@@ -152,9 +144,9 @@
         <button
           class="auth__submit"
           type="submit"
-          [disabled]="isLoading"
+          [disabled]="isLoading()"
         >
-          @if (isLoading) {
+          @if (isLoading()) {
             <span class="auth__spinner"></span>
             Creating account...
           } @else {

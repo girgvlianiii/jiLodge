@@ -1,1 +1,163 @@
-<p>verify-email works!</p>
+<main class="auth">
+
+  <!-- LEFT PANEL -->
+  <section class="auth__form-panel">
+
+    <div class="auth__topbar">
+      <a routerLink="/" class="auth__back">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to home</span>
+      </a>
+
+      <span class="auth__step">EMAIL VERIFICATION</span>
+    </div>
+
+    <div class="auth__form-wrapper">
+
+      <div class="auth__heading">
+        <span class="auth__eyebrow">ONE LAST STEP</span>
+
+        <h1>
+          Verify your
+          <span>email address.</span>
+        </h1>
+
+        <p>
+          We've sent a verification code to your email.
+          Enter the code below to activate your jiLodge account.
+        </p>
+      </div>
+
+      <form [formGroup]="verifyForm" (ngSubmit)="onSubmit()">
+
+        <!-- EMAIL -->
+        <div class="auth__field">
+          <label for="email">Email address</label>
+
+          <div class="auth__input-wrapper">
+            <i class="fa-regular fa-envelope"></i>
+
+            <input id="email" type="email" formControlName="email" placeholder="Enter your email address"
+              autocomplete="email" />
+          </div>
+
+          @if (
+          verifyForm.controls.email.touched &&
+          verifyForm.controls.email.invalid
+          ) {
+          <span class="auth__error">
+            Please enter a valid email address.
+          </span>
+          }
+        </div>
+
+        <!-- VERIFICATION CODE -->
+        <div class="auth__field auth__code-input">
+          <label for="code">Verification code</label>
+
+          <div class="auth__input-wrapper">
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <input id="code" type="text" formControlName="code" placeholder="000000" maxlength="6" inputmode="numeric"
+              autocomplete="one-time-code" />
+          </div>
+
+          <div class="auth__resend">
+            Didn't receive the code?
+
+            <button type="button" (click)="resendCode()" [disabled]="isResending() || !verifyForm.controls.email.valid">
+              @if (isResending()) {
+              Sending...
+              } @else {
+              Resend code
+              }
+            </button>
+          </div>
+
+          <span class="auth__hint">
+            Enter the 6-digit code sent to your inbox.
+          </span>
+
+          @if (
+          verifyForm.controls.code.touched &&
+          verifyForm.controls.code.invalid
+          ) {
+          <span class="auth__error">
+            Please enter a valid 6-digit code.
+          </span>
+          }
+        </div>
+
+        <!-- API MESSAGES -->
+        @if (errorMessage()) {
+        <div class="auth__alert auth__alert--error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+        }
+
+        @if (successMessage()) {
+        <div class="auth__alert auth__alert--success">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>{{ successMessage() }}</span>
+        </div>
+        }
+
+        <!-- SUBMIT -->
+        <button type="submit" class="auth__submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+          <span class="auth__spinner"></span>
+          <span>Verifying...</span>
+          } @else {
+          <span>Verify email</span>
+          <i class="fa-solid fa-arrow-right"></i>
+          }
+        </button>
+
+      </form>
+
+      <div class="auth__login">
+        <p>
+          Already verified?
+          <a routerLink="/auth/login">Sign in</a>
+        </p>
+      </div>
+
+    </div>
+
+    <div class="auth__footer">
+      <span>© 2026 jiLodge. All rights reserved.</span>
+      <span>MADE FOR YOUR NEXT CHAPTER</span>
+    </div>
+
+  </section>
+
+  <!-- RIGHT PANEL -->
+  <section class="auth__visual">
+
+    <div class="auth__visual-overlay"></div>
+
+    <div class="auth__visual-content">
+      <span class="auth__visual-eyebrow">
+        YOUR JOURNEY STARTS HERE
+      </span>
+
+      <h2>
+        Every great stay
+        <span>begins with a welcome.</span>
+      </h2>
+
+      <p>
+        Discover places worth visiting, stays worth remembering,
+        and experiences waiting to happen.
+      </p>
+    </div>
+
+    <div class="auth__visual-bottom">
+      <span>JILODGE</span>
+      <span>STAY SOMEWHERE SPECIAL.</span>
+    </div>
+
+  </section>
+
+</main>

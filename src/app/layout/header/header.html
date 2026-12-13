@@ -1,4 +1,3 @@
-
 <header class="header">
   <div class="header__container">
 
@@ -7,11 +6,7 @@
     </a>
 
     <nav class="header__nav">
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
         Home
       </a>
 
@@ -25,72 +20,56 @@
     </nav>
 
     <div class="header__actions">
+      @if (isAuthenticated()) {
+      <a routerLink="/profile" class="header__profile">
+        <i class="fa-regular fa-user"></i>
+        <span>My Profile</span>
+      </a>
+      } @else {
       <a routerLink="/auth/login" class="header__login">
-        Sign in
+        Sign In
       </a>
 
       <a routerLink="/auth/register" class="header__register">
-        Get started
+        Get Started
       </a>
+      }
     </div>
 
-    <button
-      class="header__menu"
-      aria-label="Toggle navigation menu"
-      [attr.aria-expanded]="isMenuOpen()"
-      (click)="toggleMenu()"
-    >
-      <i
-        [class]="isMenuOpen()
+    <button class="header__menu" aria-label="Toggle navigation menu" [attr.aria-expanded]="isMenuOpen()"
+      (click)="toggleMenu()">
+      <i [class]="isMenuOpen()
           ? 'fa-solid fa-xmark'
-          : 'fa-solid fa-bars'"
-      ></i>
+          : 'fa-solid fa-bars'"></i>
     </button>
 
   </div>
 
   @if (isMenuOpen()) {
-    <nav class="header__mobile">
+  <nav class="header__mobile">
 
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        (click)="closeMenu()"
-      >
-        Home
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+      Home
+    </a>
+
+    <a routerLink="/hotels" routerLinkActive="active" (click)="closeMenu()">
+      Hotels
+    </a>
+
+    <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
+      About
+    </a>
+
+    <div class="header__mobile-actions">
+      <a routerLink="/auth/login" (click)="closeMenu()">
+        Sign in
       </a>
 
-      <a
-        routerLink="/hotels"
-        routerLinkActive="active"
-        (click)="closeMenu()"
-      >
-        Hotels
+      <a routerLink="/auth/register" class="header__register" (click)="closeMenu()">
+        Get started
       </a>
+    </div>
 
-      <a
-        routerLink="/about"
-        routerLinkActive="active"
-        (click)="closeMenu()"
-      >
-        About
-      </a>
-
-      <div class="header__mobile-actions">
-        <a routerLink="/auth/login" (click)="closeMenu()">
-          Sign in
-        </a>
-
-        <a
-          routerLink="/auth/register"
-          class="header__register"
-          (click)="closeMenu()"
-        >
-          Get started
-        </a>
-      </div>
-
-    </nav>
+  </nav>
   }
 </header>

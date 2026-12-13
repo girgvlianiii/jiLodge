@@ -1,3 +1,4 @@
+
 :host {
   display: block;
   min-height: 100vh;
@@ -21,7 +22,7 @@
 
     background:
       linear-gradient(rgba(28, 15, 5, 0.76), rgba(28, 15, 5, 0.82)),
-      url('/images/auth-travel.jpg') center / cover;
+      url('/images/hotel1.jpg') center / cover;
 
     color: #fff9f5;
 
@@ -95,12 +96,7 @@
     letter-spacing: 0.17em;
   }
 
-  &__row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.2rem;
-  }
-
+  // FORM FIELDS
   &__field {
     display: flex;
     flex-direction: column;
@@ -138,6 +134,16 @@
       &.invalid {
         border-color: #ff8d85;
       }
+    }
+  }
+
+  // VERIFICATION CODE
+  &__code-input {
+    input {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.65rem;
+      text-align: center;
     }
   }
 
@@ -232,6 +238,7 @@
     animation: spin 0.7s linear infinite;
   }
 
+  // BOTTOM TEXT
   &__login {
     text-align: center;
     color: rgba(255, 249, 245, 0.7);
@@ -270,8 +277,12 @@
     overflow: hidden;
 
     background:
-      linear-gradient(145deg, rgba(238, 177, 151, 0.35), rgba(199, 119, 96, 0.3)),
-      url('/images/auth-sunset.jpg') center / cover,
+      linear-gradient(
+        145deg,
+        rgba(238, 177, 151, 0.35),
+        rgba(199, 119, 96, 0.3)
+      ),
+      url('/images/hotel2.jpg') center / cover,
       #d9957d;
 
     animation: slideInY 0.8s ease both;
@@ -280,7 +291,11 @@
   &__visual-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(80, 35, 25, 0.05), rgba(80, 35, 25, 0.22));
+    background: linear-gradient(
+      180deg,
+      rgba(80, 35, 25, 0.05),
+      rgba(80, 35, 25, 0.22)
+    );
   }
 
   &__visual-content {
@@ -429,11 +444,6 @@
       padding: 1.3rem;
     }
 
-    &__row {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-
     &__heading {
       h1 {
         font-size: 1.9rem;
@@ -442,6 +452,13 @@
 
     &__footer {
       font-size: 0.65rem;
+    }
+
+    &__code-input {
+      input {
+        font-size: 1.3rem;
+        letter-spacing: 0.5rem;
+      }
     }
   }
 }
