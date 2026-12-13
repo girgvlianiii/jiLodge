@@ -1,0 +1,231 @@
+
+.home {
+  overflow: hidden;
+}
+
+.hero {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: var(--space-16) var(--container-padding) var(--space-20);
+
+  &__container {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: var(--space-12);
+    min-height: 490px;
+  }
+
+  &__content {
+    padding: var(--space-8) 0;
+  }
+
+  &__eyebrow {
+    display: inline-block;
+    color: var(--color-primary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 2px;
+    margin-bottom: var(--space-6);
+  }
+
+  h1 {
+    max-width: 570px;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 5.5vw, 5.5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -2px;
+
+    span {
+      display: block;
+      color: var(--color-primary);
+      font-style: italic;
+    }
+  }
+
+  &__description {
+    max-width: 410px;
+    margin-top: var(--space-6);
+    color: var(--color-text-muted);
+    font-size: var(--text-base);
+    line-height: 1.8;
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+    padding: 1rem 1.75rem;
+    background: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+
+    i {
+      transition: transform var(--transition-fast);
+    }
+
+    &:hover {
+      background: var(--color-primary-hover);
+
+      i {
+        transform: translateX(5px);
+      }
+    }
+  }
+
+  &__note {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-12);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+
+    span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-accent);
+    }
+  }
+
+  &__visual {
+    position: relative;
+    height: 490px;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+
+    > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(30, 18, 12, 0.55),
+        transparent 45%
+      );
+    }
+  }
+
+  &__image-label {
+    position: absolute;
+    z-index: 1;
+    bottom: var(--space-8);
+    left: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: white;
+
+    span {
+      font-size: var(--text-xs);
+      letter-spacing: 2px;
+    }
+
+    strong {
+      font-family: var(--font-display);
+      font-size: var(--text-3xl);
+      font-weight: 500;
+    }
+  }
+
+  &__image-decoration {
+    position: absolute;
+    z-index: 1;
+    top: var(--space-6);
+    right: var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: rgba(255, 253, 251, 0.92);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+
+    i {
+      color: var(--color-primary);
+    }
+  }
+}
+
+
+/* TABLET
+======================================== */
+
+@media (max-width: 950px) {
+  .hero {
+    &__container {
+      gap: var(--space-8);
+    }
+
+    h1 {
+      font-size: clamp(3rem, 6vw, 4.5rem);
+    }
+
+    &__visual {
+      height: 420px;
+    }
+  }
+}
+
+
+/* MOBILE
+======================================== */
+
+@media (max-width: 650px) {
+  .hero {
+    padding: var(--space-10) var(--space-5) var(--space-16);
+
+    &__container {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      min-height: auto;
+    }
+
+    &__content {
+      padding: 0;
+    }
+
+    h1 {
+      font-size: clamp(3.2rem, 12vw, 4.5rem);
+    }
+
+    &__description {
+      font-size: var(--text-sm);
+    }
+
+    &__note {
+      margin-top: var(--space-8);
+    }
+
+    &__visual {
+      height: 340px;
+    }
+
+    &__image-decoration {
+      top: var(--space-4);
+      right: var(--space-4);
+      font-size: 0.65rem;
+    }
+
+    &__image-label {
+      bottom: var(--space-5);
+      left: var(--space-5);
+    }
+  }
+}
