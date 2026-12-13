@@ -1,0 +1,462 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fff9f5;
+  color: #302012;
+
+  // LEFT PANEL
+  &__form-panel {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2rem 3.5rem;
+
+    background:
+      linear-gradient(rgba(28, 15, 5, 0.76), rgba(28, 15, 5, 0.82)),
+      url('/images/auth-travel.jpg') center / cover;
+
+    color: #fff9f5;
+
+    animation: slideInY 0.8s ease both;
+  }
+
+  &__topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__back {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: rgba(255, 249, 245, 0.8);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  &__step {
+    padding: 0.65rem 1.2rem;
+    background: rgba(255, 249, 245, 0.12);
+    border: 1px solid rgba(255, 249, 245, 0.15);
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+  }
+
+  // FORM
+  &__form-wrapper {
+    width: 100%;
+    max-width: 480px;
+    margin: 3rem auto;
+    position: relative;
+    z-index: 1;
+
+    animation: fadeUp 0.9s 0.2s ease both;
+  }
+
+  &__heading {
+    margin-bottom: 2.5rem;
+
+    h1 {
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.2;
+      margin: 0.8rem 0;
+    }
+
+    p {
+      color: rgba(255, 249, 245, 0.7);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      max-width: 390px;
+    }
+  }
+
+  &__eyebrow {
+    color: #f0a17f;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.17em;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-bottom: 1.4rem;
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: rgba(255, 249, 245, 0.9);
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0.9rem 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 249, 245, 0.3);
+      border-radius: 0;
+      outline: none;
+      color: #fff9f5;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+
+      &::placeholder {
+        color: rgba(255, 249, 245, 0.4);
+      }
+
+      &:focus {
+        border-color: #f0a17f;
+      }
+
+      &.invalid {
+        border-color: #ff8d85;
+      }
+    }
+  }
+
+  &__field-error {
+    color: #ffaaa3;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  &__hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: rgba(255, 249, 245, 0.58);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    margin: -0.3rem 0 1.5rem;
+
+    i {
+      margin-top: 0.15rem;
+      flex-shrink: 0;
+    }
+  }
+
+  // ALERTS
+  &__alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.9rem 1rem;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-bottom: 1.3rem;
+    animation: fadeUp 0.3s ease both;
+
+    i {
+      margin-top: 0.15rem;
+      flex-shrink: 0;
+    }
+
+    &--error {
+      color: #ffaaa3;
+      background: rgba(220, 70, 60, 0.13);
+      border: 1px solid rgba(255, 130, 120, 0.25);
+    }
+
+    &--success {
+      color: #a8e9c7;
+      background: rgba(60, 180, 120, 0.12);
+      border: 1px solid rgba(120, 220, 160, 0.2);
+    }
+  }
+
+  // BUTTON
+  &__submit {
+    width: 100%;
+    min-height: 3.4rem;
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    border: none;
+    background: #e99573;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      transform 0.2s;
+
+    &:hover:not(:disabled) {
+      background: #d98060;
+      transform: translateY(-2px);
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  }
+
+  &__spinner {
+    width: 17px;
+    height: 17px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  &__login {
+    text-align: center;
+    color: rgba(255, 249, 245, 0.7);
+    font-size: 0.82rem;
+    margin-top: 1.8rem;
+
+    a {
+      color: #f0a17f;
+      font-weight: 600;
+      text-decoration: none;
+      margin-left: 0.25rem;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: rgba(255, 249, 245, 0.5);
+    font-size: 0.7rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  // RIGHT PANEL
+  &__visual {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+
+    background:
+      linear-gradient(145deg, rgba(238, 177, 151, 0.35), rgba(199, 119, 96, 0.3)),
+      url('/images/auth-sunset.jpg') center / cover,
+      #d9957d;
+
+    animation: slideInY 0.8s ease both;
+  }
+
+  &__visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(80, 35, 25, 0.05), rgba(80, 35, 25, 0.22));
+  }
+
+  &__visual-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    color: #fff9f5;
+
+    animation: fadeUp 1s 0.4s ease both;
+  }
+
+  &__quote-mark {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 7rem;
+    line-height: 0.8;
+    color: rgba(255, 249, 245, 0.4);
+
+    animation: float 4s ease-in-out infinite;
+  }
+
+  blockquote {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: clamp(1.7rem, 3vw, 2.6rem);
+    line-height: 1.4;
+    max-width: 450px;
+    margin: 1rem auto 1.5rem;
+
+    span {
+      display: block;
+    }
+  }
+
+  &__quote-author {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: rgba(255, 249, 245, 0.8);
+  }
+
+  &__visual-bottom {
+    position: absolute;
+    bottom: 2.5rem;
+    z-index: 1;
+    color: rgba(255, 249, 245, 0.75);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+
+    animation: fadeIn 1.2s 0.8s ease both;
+  }
+}
+
+// ========================================
+// KEYFRAMES
+// ========================================
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInY {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ========================================
+// RESPONSIVE
+// ========================================
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+
+    &__form-panel {
+      padding: 1.5rem 2rem;
+    }
+
+    &__form-wrapper {
+      margin: 4rem auto;
+    }
+
+    &__visual {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .auth {
+    &__form-panel {
+      padding: 1.3rem;
+    }
+
+    &__row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    &__heading {
+      h1 {
+        font-size: 1.9rem;
+      }
+    }
+
+    &__footer {
+      font-size: 0.65rem;
+    }
+  }
+}
+
+// ========================================
+// REDUCED MOTION
+// ========================================
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

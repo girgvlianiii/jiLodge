@@ -25,11 +25,11 @@
     </nav>
 
     <div class="header__actions">
-      <a routerLink="/login" class="header__login">
+      <a routerLink="/auth/login" class="header__login">
         Sign in
       </a>
 
-      <a routerLink="/register" class="header__register">
+      <a routerLink="/auth/register" class="header__register">
         Get started
       </a>
     </div>
@@ -78,12 +78,12 @@
       </a>
 
       <div class="header__mobile-actions">
-        <a routerLink="/login" (click)="closeMenu()">
+        <a routerLink="/auth/login" (click)="closeMenu()">
           Sign in
         </a>
 
         <a
-          routerLink="/register"
+          routerLink="/auth/register"
           class="header__register"
           (click)="closeMenu()"
         >
