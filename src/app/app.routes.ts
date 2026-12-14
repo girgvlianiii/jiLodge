@@ -41,6 +41,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/hotels/hotel-details/hotel-details').then((p) => p.HotelDetails),
   },
+  {
+    path: 'reservations',
+    loadComponent: () => import('./pages/reservations/reservations').then((p) => p.Reservations),
+  },
+  { path: 'saves', loadComponent: () => import('./pages/saves/saves').then((p) => p.Saves) },
+  { path: 'about', loadComponent: () => import('./pages/about/about').then((p) => p.About) },
 
   {
     path: '**',

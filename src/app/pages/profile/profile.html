@@ -1,1 +1,390 @@
-<p>profile works!</p>
+<section class="profile">
+  <div class="container">
+    <!-- HEADER -->
+    <div class="profile__header">
+      <div>
+        <span class="eyebrow">YOUR ACCOUNT</span>
+        <h1>My Profile</h1>
+        <p>Manage your personal information and account settings.</p>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    @if (isLoading()) {
+      <div class="state-message">
+        <div class="loader"></div>
+        <p>Loading your profile...</p>
+      </div>
+    }
+
+    <!-- ERROR -->
+    @else if (errorMessage() && !user()) {
+      <div class="state-message state-message--error">
+        <p>{{ errorMessage() }}</p>
+        <button class="btn btn--primary" type="button" (click)="getUser()">Try again</button>
+      </div>
+    }
+
+    <!-- DELETED -->
+    @else if (isDeleted()) {
+      <div class="state-message">
+        <div class="state-icon">✓</div>
+        <h2>Account deleted</h2>
+        <p>Your account has been successfully deleted.</p>
+      </div>
+    }
+
+    <!-- PROFILE CONTENT -->
+    @else if (user(); as currentUser) {
+      <!-- MESSAGES -->
+      @if (successMessage()) {
+        <div class="alert alert--success">
+          {{ successMessage() }}
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div class="alert alert--error">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="profile__layout">
+        <!-- SIDEBAR -->
+        <aside class="profile__sidebar">
+          <div class="profile-card">
+            <div class="profile-card__avatar">
+              @if (currentUser.details.pictureUrl) {
+                <img [src]="currentUser.details.pictureUrl" alt="Profile picture" />
+              } @else {
+                <span>
+                  {{ currentUser.firstName.charAt(0) }}{{ currentUser.lastName.charAt(0) }}
+                </span>
+              }
+            </div>
+
+            <h2>{{ currentUser.firstName }} {{ currentUser.lastName }}</h2>
+            <p>{{ currentUser.email }}</p>
+
+            <span class="profile-card__badge">
+              <span></span>
+              Active account
+            </span>
+          </div>
+
+          <!-- NAVIGATION -->
+          <nav class="profile__navigation">
+            <a
+              routerLink="."
+              fragment="personal-information"
+              class="profile__nav-link"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: false }"
+            >
+              <span>01</span>
+              Personal information
+            </a>
+
+            <a routerLink="." fragment="security" class="profile__nav-link">
+              <span>02</span>
+              Security
+            </a>
+
+            <a
+              routerLink="."
+              fragment="danger-zone"
+              class="profile__nav-link profile__nav-link--danger"
+            >
+              <span>03</span>
+              Delete account
+            </a>
+          </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="profile__content">
+          <!-- PERSONAL INFORMATION -->
+          <section class="section-card" id="personal-information">
+            <div class="section-card__header">
+              <div>
+                <span class="eyebrow">YOUR DETAILS</span>
+                <h2>Personal Information</h2>
+                <p>Manage the information associated with your account.</p>
+              </div>
+
+              @if (!isEditing()) {
+                <button class="btn btn--outline" type="button" (click)="startEditing()">
+                  Edit details
+                </button>
+              }
+            </div>
+
+            @if (!isEditing()) {
+              <!-- USER DETAILS -->
+              <div class="details-grid">
+                <div class="detail">
+                  <span>First name</span>
+                  <strong>{{ currentUser.firstName }}</strong>
+                </div>
+
+                <div class="detail">
+                  <span>Last name</span>
+                  <strong>{{ currentUser.lastName }}</strong>
+                </div>
+
+                <div class="detail">
+                  <span>Email address</span>
+                  <strong>{{ currentUser.email }}</strong>
+                </div>
+
+                <div class="detail">
+                  <span>Phone number</span>
+                  <strong>
+                    {{ currentUser.details.phoneNumber || 'Not provided' }}
+                  </strong>
+                </div>
+
+                <div class="detail">
+                  <span>Date of birth</span>
+                  <strong>
+                    {{
+                      currentUser.details.dob
+                        ? (currentUser.details.dob | date: 'dd MMMM yyyy')
+                        : 'Not provided'
+                    }}
+                  </strong>
+                </div>
+
+                <div class="detail detail--full">
+                  <span>Address</span>
+                  <strong>
+                    {{ currentUser.details.address || 'Not provided' }}
+                  </strong>
+                </div>
+              </div>
+            } @else {
+              <!-- EDIT FORM -->
+              <form class="profile-form" [formGroup]="editForm" (ngSubmit)="saveProfile()">
+                <div class="form-grid">
+                  <!-- FIRST NAME -->
+                  <div class="form-group">
+                    <label for="firstName">First name</label>
+                    <input
+                      type="text"
+                      id="firstName"
+                      formControlName="firstName"
+                      placeholder="Enter first name"
+                    />
+
+                    @if (
+                      editForm.controls.firstName.touched && editForm.controls.firstName.invalid
+                    ) {
+                      <small class="field-error"> First name is required. </small>
+                    }
+                  </div>
+
+                  <!-- LAST NAME -->
+                  <div class="form-group">
+                    <label for="lastName">Last name</label>
+                    <input
+                      type="text"
+                      id="lastName"
+                      formControlName="lastName"
+                      placeholder="Enter last name"
+                    />
+
+                    @if (editForm.controls.lastName.touched && editForm.controls.lastName.invalid) {
+                      <small class="field-error"> Last name is required. </small>
+                    }
+                  </div>
+
+                  <!-- EMAIL -->
+                  <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                      type="email"
+                      id="email"
+                      formControlName="email"
+                      placeholder="Enter email address"
+                    />
+
+                    @if (editForm.controls.email.touched && editForm.controls.email.invalid) {
+                      <small class="field-error"> Please enter a valid email address. </small>
+                    }
+                  </div>
+
+                  <!-- PHONE -->
+                  <div class="form-group">
+                    <label for="phoneNumber">Phone number</label>
+                    <input
+                      type="tel"
+                      id="phoneNumber"
+                      formControlName="phoneNumber"
+                      placeholder="Enter phone number"
+                    />
+                  </div>
+
+                  <!-- DOB -->
+                  <div class="form-group">
+                    <label for="dateOfBirth">Date of birth</label>
+                    <input type="date" id="dateOfBirth" formControlName="dateOfBirth" />
+                  </div>
+
+                  <!-- PICTURE -->
+                  <div class="form-group">
+                    <label for="pictureUrl">Profile picture URL</label>
+                    <input
+                      type="url"
+                      id="pictureUrl"
+                      formControlName="pictureUrl"
+                      placeholder="https://example.com/image.jpg"
+                    />
+                  </div>
+
+                  <!-- ADDRESS -->
+                  <div class="form-group form-group--full">
+                    <label for="address">Address</label>
+                    <input
+                      type="text"
+                      id="address"
+                      formControlName="address"
+                      placeholder="Enter your address"
+                    />
+                  </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="form-actions">
+                  <button
+                    type="button"
+                    class="btn btn--outline"
+                    (click)="cancelEditing()"
+                    [disabled]="isSaving()"
+                  >
+                    Cancel
+                  </button>
+
+                  <button type="submit" class="btn btn--primary" [disabled]="isSaving()">
+                    {{ isSaving() ? 'Saving...' : 'Save changes' }}
+                  </button>
+                </div>
+              </form>
+            }
+          </section>
+
+          <!-- SECURITY -->
+          <section class="section-card" id="security">
+            <div class="section-card__header">
+              <div>
+                <span class="eyebrow">ACCOUNT PROTECTION</span>
+                <h2>Security</h2>
+                <p>Keep your account safe and secure.</p>
+              </div>
+            </div>
+
+            <div class="security-row">
+              <div>
+                <h3>Password</h3>
+                <p>Update your password to keep your account secure.</p>
+              </div>
+
+              <button type="button" class="btn btn--outline" (click)="togglePasswordForm()">
+                {{ isPasswordFormOpen() ? 'Cancel' : 'Change password' }}
+              </button>
+            </div>
+
+            @if (isPasswordFormOpen()) {
+              <!-- PASSWORD FORM -->
+              <form
+                class="profile-form profile-form--security"
+                [formGroup]="passwordForm"
+                (ngSubmit)="changePassword()"
+              >
+                <!-- CURRENT PASSWORD -->
+                <div class="form-group">
+                  <label for="currentPassword">Current password</label>
+                  <input
+                    type="password"
+                    id="currentPassword"
+                    formControlName="currentPassword"
+                    placeholder="Enter current password"
+                  />
+
+                  @if (
+                    passwordForm.controls.currentPassword.touched &&
+                    passwordForm.controls.currentPassword.invalid
+                  ) {
+                    <small class="field-error"> Current password is required. </small>
+                  }
+                </div>
+
+                <!-- NEW PASSWORD -->
+                <div class="form-group">
+                  <label for="newPassword">New password</label>
+                  <input
+                    type="password"
+                    id="newPassword"
+                    formControlName="newPassword"
+                    placeholder="Enter new password"
+                  />
+
+                  @if (
+                    passwordForm.controls.newPassword.touched &&
+                    passwordForm.controls.newPassword.hasError('required')
+                  ) {
+                    <small class="field-error"> New password is required. </small>
+                  }
+
+                  @if (
+                    passwordForm.controls.newPassword.touched &&
+                    passwordForm.controls.newPassword.hasError('minlength')
+                  ) {
+                    <small class="field-error">
+                      Password must contain at least 8 characters.
+                    </small>
+                  }
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="form-actions">
+                  <button type="submit" class="btn btn--primary" [disabled]="isChangingPassword()">
+                    {{ isChangingPassword() ? 'Updating...' : 'Update password' }}
+                  </button>
+                </div>
+              </form>
+            }
+          </section>
+
+          <!-- DELETE ACCOUNT -->
+          <section class="section-card section-card--danger" id="danger-zone">
+            <div class="section-card__header">
+              <div>
+                <span class="eyebrow">ACCOUNT MANAGEMENT</span>
+                <h2>Delete Account</h2>
+                <p>Permanently remove your jiLodge account.</p>
+              </div>
+            </div>
+
+            <div class="danger-content">
+              <div>
+                <h3>Delete your account</h3>
+                <p>
+                  This action is permanent. Your account and associated information will be removed.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn--danger"
+                (click)="deleteProfile()"
+                [disabled]="isDeleting()"
+              >
+                {{ isDeleting() ? 'Deleting...' : 'Delete account' }}
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    }
+  </div>
+</section>
