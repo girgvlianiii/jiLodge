@@ -1,0 +1,333 @@
+<section class="reviews">
+  <div class="reviews__container">
+    <!-- Header -->
+
+    <div class="reviews__header">
+      <div class="reviews__heading">
+        <span class="reviews__eyebrow">GUEST EXPERIENCES</span>
+        <h2>What our guests say</h2>
+        <p>Real experiences from people who have stayed with us.</p>
+      </div>
+
+      @if (reviews().length > 0) {
+        <div class="reviews__summary">
+          <div class="reviews__summary-rating">
+            {{ getAverageRating() | number: '1.1-1' }}
+            <span>/ 5</span>
+          </div>
+
+          <div class="reviews__summary-details">
+            <div class="reviews__stars">
+              @for (star of [1, 2, 3, 4, 5]; track star) {
+                <i class="fa-solid fa-star" [class.filled]="star <= getAverageRating()"></i>
+              }
+            </div>
+            <span>{{ totalCount() }} guest reviews</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Rating Form -->
+
+    @if (isAuthenticated()) {
+      <div class="reviews__form">
+        <div class="reviews__form-content">
+          <span class="reviews__eyebrow">YOUR EXPERIENCE</span>
+          <h3>How was your stay?</h3>
+          <p>Your feedback helps other guests make better decisions.</p>
+
+          <div class="reviews__rating-input">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <button
+                type="button"
+                class="reviews__rating-star"
+                [class.active]="star <= selectedRating()"
+                (click)="selectRating(star)"
+                [attr.aria-label]="'Rate ' + star + ' out of 5'"
+                [attr.aria-pressed]="selectedRating() === star"
+              >
+                <i class="fa-solid fa-star"></i>
+              </button>
+            }
+          </div>
+
+          @if (selectedRating() > 0) {
+            <span class="reviews__rating-label">
+              {{ selectedRating() }} out of 5 stars selected
+            </span>
+          }
+
+          @if (submitError()) {
+            <p class="reviews__form-error">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              {{ submitError() }}
+            </p>
+          }
+
+          @if (submitSuccess()) {
+            <p class="reviews__form-success">
+              <i class="fa-solid fa-circle-check"></i>
+              Your rating was submitted successfully!
+            </p>
+          }
+
+          <button
+            class="reviews__submit"
+            [disabled]="selectedRating() === 0 || submitting()"
+            (click)="submitRating()"
+          >
+            @if (submitting()) {
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              Submitting...
+            } @else {
+              Submit rating
+              <i class="fa-solid fa-arrow-right"></i>
+            }
+          </button>
+        </div>
+
+        <div class="reviews__form-decoration">
+          <i class="fa-solid fa-star"></i>
+        </div>
+      </div>
+    }
+
+    <!-- Loading State -->
+
+    @if (loading()) {
+      <div class="reviews__grid">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="review-card review-card--skeleton">
+            <div class="skeleton skeleton--avatar"></div>
+
+            <div class="review-card__skeleton-info">
+              <div class="skeleton skeleton--name"></div>
+              <div class="skeleton skeleton--date"></div>
+            </div>
+
+            <div class="skeleton skeleton--rating"></div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Error State -->
+
+    @else if (error()) {
+      <div class="reviews__state">
+        <div class="reviews__state-icon">
+          <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+
+        <h3>Something went wrong</h3>
+        <p>{{ error() }}</p>
+
+        <button class="reviews__retry" (click)="loadReviews()">
+          Try again
+          <i class="fa-solid fa-arrow-rotate-right"></i>
+        </button>
+      </div>
+    }
+
+    <!-- Empty State -->
+
+    @else if (reviews().length === 0) {
+      <div class="reviews__state">
+        <div class="reviews__state-icon">
+          <i class="fa-regular fa-comment-dots"></i>
+        </div>
+
+        <h3>No reviews yet</h3>
+        <p>Be the first guest to share your experience.</p>
+      </div>
+    }
+
+    <!-- Reviews Grid -->
+
+    @else {
+      <div class="reviews__grid">
+        @for (review of reviews(); track review.id) {
+          <article class="review-card">
+            <div class="review-card__top">
+              <div class="review-card__guest">
+                <div class="review-card__avatar">
+                  @if (review.user.details.pictureUrl) {
+                    <img [src]="review.user.details.pictureUrl" [alt]="getFullName(review)" />
+                  } @else {
+                    <span>{{ getInitials(review) }}</span>
+                  }
+                </div>
+
+                <div class="review-card__identity">
+                  <h3>{{ getFullName(review) }}</h3>
+                  <span>Guest</span>
+                </div>
+              </div>
+
+              <span class="review-card__rating">
+                <i class="fa-solid fa-star"></i>
+                {{ review.rating }}.0
+              </span>
+            </div>
+
+            <div class="review-card__divider"></div>
+
+            <!-- Normal Review -->
+
+            @if (editingReviewId() !== review.id) {
+              <div class="review-card__bottom">
+                <div class="review-card__stars">
+                  @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <i class="fa-solid fa-star" [class.filled]="star <= review.rating"></i>
+                  }
+                </div>
+
+                <span class="review-card__date">
+                  <i class="fa-regular fa-calendar"></i>
+                  {{ review.createdAt | date: 'MMM d, y' }}
+                </span>
+              </div>
+            }
+
+            <!-- Edit Review -->
+
+            @if (editingReviewId() === review.id) {
+              <div class="review-card__editor">
+                <span class="review-card__editor-label"> Update your rating </span>
+
+                <div class="review-card__edit-stars">
+                  @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <button
+                      type="button"
+                      [class.active]="star <= editingRating()"
+                      (click)="editingRating.set(star)"
+                      [attr.aria-label]="'Set rating to ' + star"
+                    >
+                      <i class="fa-solid fa-star"></i>
+                    </button>
+                  }
+                </div>
+
+                <div class="review-card__edit-actions">
+                  <button
+                    class="review-card__cancel"
+                    (click)="cancelEditing()"
+                    [disabled]="updatingReview()"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    class="review-card__save"
+                    (click)="updateRating(review.id)"
+                    [disabled]="editingRating() === 0 || updatingReview()"
+                  >
+                    @if (updatingReview()) {
+                      <i class="fa-solid fa-spinner fa-spin"></i>
+                      Saving...
+                    } @else {
+                      Save changes
+                    }
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- Owner Actions -->
+
+            @if (isReviewOwner(review)) {
+              <div class="review-card__actions">
+                @if (editingReviewId() !== review.id) {
+                  <button class="review-card__edit-btn" (click)="startEditing(review)">
+                    <i class="fa-solid fa-pen"></i>
+                    Edit
+                  </button>
+
+                  <button
+                    class="review-card__delete-btn"
+                    (click)="confirmDelete(review.id)"
+                    [disabled]="deletingReviewId() === review.id"
+                  >
+                    @if (deletingReviewId() === review.id) {
+                      <i class="fa-solid fa-spinner fa-spin"></i>
+                      Deleting...
+                    } @else {
+                      <i class="fa-solid fa-trash"></i>
+                      Delete
+                    }
+                  </button>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+
+      <!-- Pagination -->
+
+      @if (totalPages() > 1) {
+        <div class="reviews__pagination">
+          <button
+            class="reviews__page-btn"
+            [disabled]="currentPage() === 1 || loading()"
+            (click)="previousPage()"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            Previous
+          </button>
+
+          <span class="reviews__page-info">
+            Page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages() }}</strong>
+          </span>
+
+          <button
+            class="reviews__page-btn"
+            [disabled]="currentPage() === totalPages() || loading()"
+            (click)="nextPage()"
+          >
+            Next
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      }
+    }
+  </div>
+
+  @if (deleteConfirmationId() !== null) {
+    <div class="delete-modal" (click)="cancelDelete()">
+      <div class="delete-modal__content" (click)="$event.stopPropagation()">
+        <div class="delete-modal__icon">
+          <i class="fa-solid fa-trash"></i>
+        </div>
+
+        <h3>Delete your review?</h3>
+
+        <p>Are you sure you want to delete your rating? This action cannot be undone.</p>
+
+        <div class="delete-modal__actions">
+          <button
+            class="delete-modal__cancel"
+            (click)="cancelDelete()"
+            [disabled]="deletingReviewId() !== null"
+          >
+            Cancel
+          </button>
+
+          <button
+            class="delete-modal__confirm"
+            (click)="deleteRating()"
+            [disabled]="deletingReviewId() !== null"
+          >
+            @if (deletingReviewId() !== null) {
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              Deleting...
+            } @else {
+              Delete review
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>
