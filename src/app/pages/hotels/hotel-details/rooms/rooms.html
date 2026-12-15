@@ -1,0 +1,194 @@
+
+<section class="rooms">
+  <div class="rooms__container">
+
+    <!-- Header -->
+    <div class="rooms__header">
+      <div class="rooms__heading">
+        <span class="rooms__eyebrow">ACCOMMODATION</span>
+
+        <h2>Explore our <span>rooms</span></h2>
+
+        <p>
+          Find the perfect space for your stay.
+          Comfort, elegance, and thoughtful details in every room.
+        </p>
+      </div>
+
+      @if (!loading() && rooms().length > 0) {
+        <div class="rooms__count">
+          <span class="rooms__count-number">{{ totalCount() }}</span>
+          <span class="rooms__count-label">
+            {{ totalCount() === 1 ? 'Room available' : 'Rooms available' }}
+          </span>
+        </div>
+      }
+    </div>
+
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="rooms__grid">
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="room-card room-card--skeleton">
+            <div class="room-card__image skeleton"></div>
+
+            <div class="room-card__content">
+              <div class="skeleton skeleton--line skeleton--short"></div>
+              <div class="skeleton skeleton--line"></div>
+              <div class="skeleton skeleton--line skeleton--medium"></div>
+
+              <div class="room-card__skeleton-footer">
+                <div class="skeleton skeleton--price"></div>
+                <div class="skeleton skeleton--button"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Error -->
+    @else if (error()) {
+      <div class="rooms__state">
+        <div class="rooms__state-icon">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+
+        <h3>Something went wrong</h3>
+        <p>{{ error() }}</p>
+
+        <button class="rooms__retry" (click)="retry()">
+          <i class="fa-solid fa-rotate-right"></i>
+          Try again
+        </button>
+      </div>
+    }
+
+    <!-- Empty -->
+    @else if (rooms().length === 0) {
+      <div class="rooms__state">
+        <div class="rooms__state-icon">
+          <i class="fa-solid fa-bed"></i>
+        </div>
+
+        <h3>No rooms found</h3>
+        <p>There are currently no rooms listed for this hotel.</p>
+      </div>
+    }
+
+    <!-- Room Cards -->
+    @else {
+      <div class="rooms__grid">
+        @for (room of rooms(); track room.id; let i = $index) {
+          <article
+            class="room-card"
+            [style.animation-delay]="i * 100 + 'ms'"
+          >
+
+            <!-- Image -->
+            <div class="room-card__image">
+              <img
+                [src]="room.thumbnail"
+                [alt]="room.roomType + ' room'"
+                loading="lazy"
+              />
+
+              <span
+                class="room-card__availability"
+                [class.room-card__availability--unavailable]="!room.isAvailable"
+              >
+                <span class="room-card__availability-dot"></span>
+
+                {{ room.isAvailable ? 'Available' : 'Unavailable' }}
+              </span>
+
+              <span class="room-card__number">
+                Room {{ room.roomNumber }}
+              </span>
+            </div>
+
+            <!-- Content -->
+            <div class="room-card__content">
+
+              <div class="room-card__top">
+                <div>
+                  <span class="room-card__label">ROOM TYPE</span>
+                  <h3>{{ room.roomType }}</h3>
+                </div>
+
+                <div class="room-card__rating">
+                  <i class="fa-solid fa-star"></i>
+                  <span>{{ room.averageRating || 'New' }}</span>
+                  <span class="room-card__reviews">
+                    ({{ room.reviewCount }})
+                  </span>
+                </div>
+              </div>
+
+              <!-- Features -->
+              <div class="room-card__features">
+                <span>
+                  <i class="fa-solid fa-user-group"></i>
+                  {{ room.capacity }}
+                  {{ room.capacity === 1 ? 'Guest' : 'Guests' }}
+                </span>
+
+                <span>
+                  <i class="fa-solid fa-bed"></i>
+                  {{ room.bedCount }}
+                  {{ room.bedCount === 1 ? 'Bed' : 'Beds' }}
+                </span>
+              </div>
+
+              <!-- Footer -->
+              <div class="room-card__footer">
+                <div class="room-card__price">
+                  <strong>{{ room.pricePerNight }} GEL</strong>
+                  <span>/ night</span>
+                </div>
+
+                <button
+                  class="room-card__button"
+                  [disabled]="!room.isAvailable"
+                >
+                  View room
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages() > 1) {
+        <div class="rooms__pagination">
+
+          <button
+            class="rooms__page-arrow"
+            [disabled]="currentPage() === 1"
+            (click)="previousPage()"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+
+          <span class="rooms__page-info">
+            <strong>{{ currentPage() }}</strong>
+            <span> / {{ totalPages() }}</span>
+          </span>
+
+          <button
+            class="rooms__page-arrow"
+            [disabled]="currentPage() === totalPages()"
+            (click)="nextPage()"
+          >
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+        </div>
+      }
+    }
+
+  </div>
+</section>

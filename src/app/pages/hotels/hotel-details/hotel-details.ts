@@ -6,11 +6,12 @@ import {
   HotelSpecifications,
 } from '../../../core/models/hotel-models';
 import { CommonModule } from '@angular/common';
+import { Rooms } from './rooms/rooms';
 
 @Component({
   selector: 'app-hotel-details',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, Rooms],
   templateUrl: './hotel-details.html',
   styleUrl: './hotel-details.scss',
 })

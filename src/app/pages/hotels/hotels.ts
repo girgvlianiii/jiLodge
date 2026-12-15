@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HotelsService } from '../../core/services/hotels-service';
 import { Hotel, HotelFilter } from '../../core/models/hotel-models';
 import { Router } from '@angular/router';
+import { Rooms } from './hotel-details/rooms/rooms';
 
 type HotelsMode = 'all' | 'search' | 'filter';
 
