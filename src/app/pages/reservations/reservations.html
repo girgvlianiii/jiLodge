@@ -1,1 +1,394 @@
-<p>reservations works!</p>
+
+<section class="reservations">
+  <div class="reservations__container">
+
+    <header class="reservations__header">
+      <div>
+        <span class="reservations__eyebrow">YOUR STAYS</span>
+        <h1>My reservations<span>.</span></h1>
+        <p>All your getaways, past and upcoming, in one place.</p>
+      </div>
+
+      <div class="reservations__header-icon">
+        <i class="fa-solid fa-suitcase-rolling"></i>
+      </div>
+    </header>
+
+    <div class="reservations__tabs">
+      <button
+        type="button"
+        class="reservations__tab"
+        [class.reservations__tab--active]="activeTab() === 'upcoming'"
+        (click)="setTab('upcoming')"
+      >
+        Upcoming
+        <span>{{ getTabCount('upcoming') }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reservations__tab"
+        [class.reservations__tab--active]="activeTab() === 'completed'"
+        (click)="setTab('completed')"
+      >
+        Completed
+        <span>{{ getTabCount('completed') }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reservations__tab"
+        [class.reservations__tab--active]="activeTab() === 'cancelled'"
+        (click)="setTab('cancelled')"
+      >
+        Cancelled
+        <span>{{ getTabCount('cancelled') }}</span>
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="reservations__loading">
+        <span class="reservations__spinner"></span>
+        <p>Loading your reservations...</p>
+      </div>
+    } @else if (error()) {
+      <div class="reservations__state">
+        <div class="reservations__state-icon reservations__state-icon--error">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h2>Something went wrong</h2>
+        <p>{{ error() }}</p>
+        <button
+          type="button"
+          class="reservations__button reservations__button--primary"
+          (click)="loadReservations()"
+        >
+          Try again
+        </button>
+      </div>
+    } @else if (filteredReservations().length === 0) {
+      <div class="reservations__state">
+        <div class="reservations__state-icon">
+          <i class="fa-solid fa-calendar-xmark"></i>
+        </div>
+
+        @if (activeTab() === 'upcoming') {
+          <h2>No upcoming stays</h2>
+          <p>Your next getaway hasn't been planned yet.</p>
+        } @else if (activeTab() === 'completed') {
+          <h2>No completed stays yet</h2>
+          <p>Your completed reservations will appear here.</p>
+        } @else {
+          <h2>No cancelled reservations</h2>
+          <p>You don't have any cancelled reservations.</p>
+        }
+      </div>
+    } @else {
+      <div class="reservations__results">
+        <div class="reservations__results-heading">
+          <div>
+            <h2>
+              @switch (activeTab()) {
+                @case ('upcoming') { Upcoming stays }
+                @case ('completed') { Your past stays }
+                @case ('cancelled') { Cancelled stays }
+              }
+            </h2>
+            <p>{{ totalCount() }} reservations in total</p>
+          </div>
+        </div>
+
+        <div class="reservations__list">
+          @for (reservation of filteredReservations(); track reservation.id) {
+            <article class="reservation-card">
+
+              <div class="reservation-card__main">
+                <div class="reservation-card__hotel">
+                  <div class="reservation-card__hotel-icon">
+                    <i class="fa-solid fa-hotel"></i>
+                  </div>
+
+                  <div class="reservation-card__hotel-info">
+                    <span class="reservation-card__label">HOTEL</span>
+                    <h3>{{ reservation.hotelName }}</h3>
+                    <p>
+                      {{ reservation.roomType }} · Room {{ reservation.roomNumber }}
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  class="reservation-card__status"
+                  [ngClass]="'reservation-card__status--' + getStatusClass(reservation.status)"
+                >
+                  <span></span>
+                  {{ reservation.status }}
+                </div>
+              </div>
+
+              <div class="reservation-card__details">
+                <div class="reservation-card__detail">
+                  <span class="reservation-card__label">CHECK-IN</span>
+                  <strong>{{ reservation.checkInDate | date: 'MMM d, y' }}</strong>
+                  <small>{{ reservation.checkInDate | date: 'EEEE' }}</small>
+                </div>
+
+                <div class="reservation-card__detail">
+                  <span class="reservation-card__label">CHECK-OUT</span>
+                  <strong>{{ reservation.checkOutDate | date: 'MMM d, y' }}</strong>
+                  <small>{{ reservation.checkOutDate | date: 'EEEE' }}</small>
+                </div>
+
+                <div class="reservation-card__detail">
+                  <span class="reservation-card__label">DURATION</span>
+                  <strong>{{ getNightsLabel(reservation.numberOfNights) }}</strong>
+                  <small>Length of stay</small>
+                </div>
+
+                <div class="reservation-card__detail">
+                  <span class="reservation-card__label">GUESTS</span>
+                  <strong>{{ getGuestsLabel(reservation.numberOfGuests) }}</strong>
+                  <small>Travelers</small>
+                </div>
+              </div>
+
+              @if (reservation.specialRequests) {
+                <div class="reservation-card__requests">
+                  <i class="fa-regular fa-message"></i>
+                  <p>{{ reservation.specialRequests }}</p>
+                </div>
+              }
+
+              <div class="reservation-card__footer">
+                <div class="reservation-card__price">
+                  <span class="reservation-card__label">TOTAL PRICE</span>
+                  <strong>{{ reservation.totalPrice | number: '1.2-2' }} GEL</strong>
+                </div>
+
+                <div class="reservation-card__actions">
+                  @if (
+                    reservation.status.toLowerCase() !== 'cancelled' &&
+                    reservation.checkOutDate.slice(0, 10) > today
+                  ) {
+                    <button
+                      type="button"
+                      class="reservations__button reservations__button--secondary"
+                      (click)="openEditModal(reservation)"
+                    >
+                      <i class="fa-regular fa-pen-to-square"></i>
+                      Edit
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    class="reservations__button reservations__button--danger"
+                    (click)="openDeleteModal(reservation)"
+                  >
+                    <i class="fa-regular fa-trash-can"></i>
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (totalPages() > 1) {
+          <nav class="reservations__pagination" aria-label="Reservations pagination">
+            <button
+              type="button"
+              class="reservations__page-button"
+              [disabled]="currentPage() === 1"
+              (click)="changePage(currentPage() - 1)"
+              aria-label="Previous page"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            @for (page of pageNumbers; track page) {
+              <button
+                type="button"
+                class="reservations__page-button"
+                [class.reservations__page-button--active]="currentPage() === page"
+                (click)="changePage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+
+            <button
+              type="button"
+              class="reservations__page-button"
+              [disabled]="currentPage() === totalPages()"
+              (click)="changePage(currentPage() + 1)"
+              aria-label="Next page"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </nav>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+@if (editingReservation(); as reservation) {
+  <div class="reservation-modal" (click)="closeEditModal()">
+    <div
+      class="reservation-modal__content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-reservation-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="reservation-modal__header">
+        <div>
+          <span class="reservations__eyebrow">MAKE CHANGES</span>
+          <h2 id="edit-reservation-title">Edit reservation</h2>
+        </div>
+
+        <button
+          type="button"
+          class="reservation-modal__close"
+          (click)="closeEditModal()"
+          [disabled]="saving()"
+          aria-label="Close"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="reservation-modal__hotel">{{ reservation.hotelName }}</p>
+
+      <form (ngSubmit)="saveReservation()">
+        <div class="reservation-modal__field-row">
+          <div class="reservation-modal__field">
+            <label for="edit-check-in">Check-in</label>
+            <input
+              id="edit-check-in"
+              type="date"
+              name="checkIn"
+              [min]="today"
+              [(ngModel)]="editCheckIn"
+              required
+            />
+          </div>
+
+          <div class="reservation-modal__field">
+            <label for="edit-check-out">Check-out</label>
+            <input
+              id="edit-check-out"
+              type="date"
+              name="checkOut"
+              [min]="editCheckIn || today"
+              [(ngModel)]="editCheckOut"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="reservation-modal__field">
+          <label for="edit-guests">Number of guests</label>
+          <input
+            id="edit-guests"
+            type="number"
+            name="guests"
+            min="1"
+            [(ngModel)]="editGuests"
+            required
+          />
+        </div>
+
+        <div class="reservation-modal__field">
+          <label for="edit-requests">Special requests</label>
+          <textarea
+            id="edit-requests"
+            name="requests"
+            rows="4"
+            [(ngModel)]="editRequests"
+            placeholder="Anything else we should know?"
+          ></textarea>
+        </div>
+
+        @if (actionError()) {
+          <p class="reservation-modal__error">{{ actionError() }}</p>
+        }
+
+        <div class="reservation-modal__actions">
+          <button
+            type="button"
+            class="reservations__button reservations__button--secondary"
+            (click)="closeEditModal()"
+            [disabled]="saving()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="reservations__button reservations__button--primary"
+            [disabled]="saving()"
+          >
+            @if (saving()) {
+              Saving...
+            } @else {
+              Save changes
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (deletingReservation(); as reservation) {
+  <div class="reservation-modal" (click)="closeDeleteModal()">
+    <div
+      class="reservation-modal__content reservation-modal__content--confirm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-reservation-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="reservation-modal__delete-icon">
+        <i class="fa-regular fa-trash-can"></i>
+      </div>
+
+      <h2 id="delete-reservation-title">Delete reservation?</h2>
+      <p>
+        Are you sure you want to delete your reservation at
+        <strong>{{ reservation.hotelName }}</strong>?
+        This action cannot be undone.
+      </p>
+
+      @if (actionError()) {
+        <p class="reservation-modal__error">{{ actionError() }}</p>
+      }
+
+      <div class="reservation-modal__actions">
+        <button
+          type="button"
+          class="reservations__button reservations__button--secondary"
+          (click)="closeDeleteModal()"
+          [disabled]="deleting()"
+        >
+          Keep reservation
+        </button>
+
+        <button
+          type="button"
+          class="reservations__button reservations__button--danger-solid"
+          (click)="confirmDelete()"
+          [disabled]="deleting()"
+        >
+          @if (deleting()) {
+            Deleting...
+          } @else {
+            Delete reservation
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
