@@ -1,0 +1,425 @@
+<section class="room-details">
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="room-details__loading">
+      <div class="room-details__loader"></div>
+      <p>Preparing your room details...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (error()) {
+    <div class="room-details__state">
+      <div class="room-details__state-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+
+      <h2>Something went wrong</h2>
+      <p>{{ error() }}</p>
+
+      <button (click)="retry()">
+        <i class="fa-solid fa-rotate-right"></i>
+        Try again
+      </button>
+
+      <a [routerLink]="['/hotels', hotelId()]"> Back to hotel </a>
+    </div>
+  }
+
+  <!-- Room Details -->
+  @else if (room(); as room) {
+    <div class="room-details__container">
+      <!-- Breadcrumb -->
+      <nav class="room-details__breadcrumb">
+        <a routerLink="/">Home</a>
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a routerLink="/hotels">Hotels</a>
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <a [routerLink]="['/hotels', hotelId()]">
+          {{ room.hotel.name }}
+        </a>
+
+        <i class="fa-solid fa-chevron-right"></i>
+
+        <span>{{ room.roomType }}</span>
+      </nav>
+
+      <!-- Header -->
+      <header class="room-details__header">
+        <div class="room-details__heading">
+          <span class="room-details__eyebrow"> ROOM {{ room.roomNumber }} </span>
+
+          <h1>{{ room.roomType | titlecase }}</h1>
+
+          <div class="room-details__meta">
+            <span>
+              <i class="fa-solid fa-user-group"></i>
+              {{ room.capacity }}
+              {{ room.capacity | i18nPlural: guestPluralMap }}
+            </span>
+
+            <span class="room-details__meta-divider"></span>
+
+            <span>
+              <i class="fa-solid fa-bed"></i>
+              {{ room.bedCount }}
+              {{ room.bedCount | i18nPlural: bedPluralMap }}
+            </span>
+
+            <span class="room-details__meta-divider"></span>
+
+            <span class="room-details__rating">
+              <i class="fa-solid fa-star"></i>
+              {{ room.averageRating ? (room.averageRating | number: '1.1-1') : 'New' }}
+
+              <span>
+                ({{ room.reviewCount }} {{ room.reviewCount | i18nPlural: reviewPluralMap }})
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <span
+          class="room-details__availability"
+          [class.room-details__availability--unavailable]="!room.isAvailable"
+        >
+          <span></span>
+          {{ room.isAvailable ? 'Available for booking' : 'Currently unavailable' }}
+        </span>
+      </header>
+
+      <!-- Gallery -->
+      <div class="room-details__gallery">
+        <!-- Main Image -->
+        <div class="room-details__main-image">
+          @if (activeImage()) {
+            <img [src]="activeImage()" [alt]="room.roomType + ' room'" />
+          } @else {
+            <div class="room-details__image-placeholder">
+              <i class="fa-solid fa-image"></i>
+              <span>No room image available</span>
+            </div>
+          }
+
+          @if (gallery().length > 1) {
+            <button
+              class="room-details__gallery-arrow room-details__gallery-arrow--prev"
+              (click)="previousImage()"
+              aria-label="Previous image"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <button
+              class="room-details__gallery-arrow room-details__gallery-arrow--next"
+              (click)="nextImage()"
+              aria-label="Next image"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <span class="room-details__image-count">
+              {{ selectedImage() + 1 }} / {{ gallery().length }}
+            </span>
+          }
+        </div>
+
+        <!-- Thumbnails -->
+        <div class="room-details__thumbnails">
+          @for (image of gallery(); track $index; let i = $index) {
+            <button
+              class="room-details__thumbnail"
+              [class.room-details__thumbnail--active]="selectedImage() === i"
+              (click)="selectImage(i)"
+              [attr.aria-label]="'View image ' + (i + 1)"
+            >
+              <img [src]="image" [alt]="room.roomType + ' image ' + (i + 1)" loading="lazy" />
+            </button>
+          }
+
+          @if (gallery().length === 0) {
+            <div class="room-details__thumbnail-empty">No additional photos</div>
+          }
+        </div>
+      </div>
+
+      <!-- Main Layout -->
+      <div class="room-details__layout">
+        <!-- Main Content -->
+        <main class="room-details__content">
+          <!-- Overview -->
+          <section class="room-details__section">
+            <span class="room-details__eyebrow"> YOUR STAY </span>
+
+            <h2>A space to <span>unwind.</span></h2>
+
+            <p class="room-details__description">
+              Experience comfort and relaxation in our
+              {{ room.roomType | lowercase }}. Thoughtfully designed to accommodate
+              {{ room.capacity }}
+              {{ room.capacity | i18nPlural: guestPluralMap | lowercase }}, this room offers a
+              welcoming space for your stay.
+            </p>
+
+            <div class="room-details__features">
+              <div class="room-details__feature">
+                <div class="room-details__feature-icon">
+                  <i class="fa-solid fa-users"></i>
+                </div>
+
+                <div>
+                  <strong>{{ room.capacity }}</strong>
+                  <span>Guest capacity</span>
+                </div>
+              </div>
+
+              <div class="room-details__feature">
+                <div class="room-details__feature-icon">
+                  <i class="fa-solid fa-bed"></i>
+                </div>
+
+                <div>
+                  <strong>{{ room.bedCount }}</strong>
+                  <span>{{ room.bedCount | i18nPlural: bedPluralMap }}</span>
+                </div>
+              </div>
+
+              <div class="room-details__feature">
+                <div class="room-details__feature-icon">
+                  <i class="fa-solid fa-door-open"></i>
+                </div>
+
+                <div>
+                  <strong>{{ room.roomNumber }}</strong>
+                  <span>Room number</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Specifications -->
+          @if (specifications().length > 0) {
+            <section class="room-details__section room-details__specifications">
+              <span class="room-details__eyebrow"> ROOM FEATURES </span>
+
+              <h2>Thoughtful <span>details.</span></h2>
+
+              <div class="room-details__spec-grid">
+                @for (spec of specifications(); track spec.label) {
+                  <div class="room-details__spec">
+                    <i class="fa-solid fa-check"></i>
+
+                    <div>
+                      <span>{{ spec.label }}</span>
+                      <strong>{{ spec.value }}</strong>
+                    </div>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- Hotel -->
+          <section class="room-details__section room-details__hotel">
+            <span class="room-details__eyebrow"> THE PROPERTY </span>
+
+            <h2>
+              Stay at <span>{{ room.hotel.name }}.</span>
+            </h2>
+
+            <div class="room-details__hotel-card">
+              <div class="room-details__hotel-image">
+                <img [src]="room.hotel.thumbnail" [alt]="room.hotel.name" loading="lazy" />
+              </div>
+
+              <div class="room-details__hotel-info">
+                <div class="room-details__hotel-rating">
+                  @for (star of [1, 2, 3, 4, 5]; track star) {
+                    <i
+                      class="fa-solid fa-star"
+                      [class.room-details__star--muted]="star > room.hotel.starRating"
+                    ></i>
+                  }
+                </div>
+
+                <h3>{{ room.hotel.name }}</h3>
+
+                <p>
+                  <i class="fa-solid fa-location-dot"></i>
+                  {{ hotelAddress }}
+                </p>
+
+                <div class="room-details__hotel-stats">
+                  <span>
+                    <i class="fa-solid fa-star"></i>
+                    {{
+                      room.hotel.averageRating
+                        ? (room.hotel.averageRating | number: '1.1-1')
+                        : 'New'
+                    }}
+                  </span>
+
+                  <span>
+                    {{ room.hotel.reviewCount }}
+                    {{ room.hotel.reviewCount | i18nPlural: reviewPluralMap }}
+                  </span>
+
+                  <span>
+                    {{ room.hotel.roomCount }}
+                    {{ room.hotel.roomCount | i18nPlural: roomPluralMap }}
+                  </span>
+                </div>
+
+                <a [routerLink]="['/hotels', room.hotel.id]">
+                  Explore hotel
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reviews -->
+          <section class="room-details__section room-details__reviews">
+            <span class="room-details__eyebrow"> GUEST EXPERIENCES </span>
+
+            <h2>Room <span>reviews.</span></h2>
+
+            <p>Discover what guests think about their stay in this room.</p>
+
+            <app-reviews [roomId]="room.id"></app-reviews>
+          </section>
+        </main>
+
+        <!-- Booking Sidebar -->
+        <aside class="room-details__sidebar">
+          <div class="room-details__booking">
+            <span class="room-details__booking-eyebrow"> YOUR ROOM </span>
+
+            <h3>Make it your <span>stay.</span></h3>
+
+            <!-- Price -->
+            <div class="room-details__booking-price">
+              <strong>
+                {{ room.pricePerNight | number: '1.0-2' }}
+              </strong>
+
+              <span> GEL <small>/ night</small> </span>
+            </div>
+
+            <div class="room-details__booking-divider"></div>
+
+            <!-- Check-in -->
+            <div class="room-details__form-group">
+              <label for="checkIn">Check-in</label>
+
+              <input
+                id="checkIn"
+                type="date"
+                [min]="today"
+                [value]="checkInDate()"
+                (change)="checkInDate.set($any($event.target).value)"
+              />
+            </div>
+
+            <!-- Check-out -->
+            <div class="room-details__form-group">
+              <label for="checkOut">Check-out</label>
+
+              <input
+                id="checkOut"
+                type="date"
+                [min]="minCheckOutDate"
+                [value]="checkOutDate()"
+                (change)="checkOutDate.set($any($event.target).value)"
+              />
+            </div>
+
+            <!-- Guests -->
+            <div class="room-details__form-group">
+              <label for="guests">Number of guests</label>
+
+              <select
+                id="guests"
+                [value]="numberOfGuests()"
+                (change)="numberOfGuests.set(+$any($event.target).value)"
+              >
+                @for (guest of [].constructor(room.capacity); track $index) {
+                  <option [value]="$index + 1">
+                    {{ $index + 1 }}
+                    {{ $index + 1 | i18nPlural: guestPluralMap }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <!-- Special Requests -->
+            <div class="room-details__form-group">
+              <label for="specialRequests">
+                Special requests
+                <span>(Optional)</span>
+              </label>
+
+              <textarea
+                id="specialRequests"
+                rows="3"
+                placeholder="Anything we should know about your stay?"
+                [value]="specialRequests()"
+                (input)="specialRequests.set($any($event.target).value)"
+              ></textarea>
+            </div>
+
+            <div class="room-details__booking-divider"></div>
+
+            <!-- Availability -->
+            <div class="room-details__booking-status">
+              <span
+                class="room-details__booking-status-dot"
+                [class.room-details__booking-status-dot--unavailable]="!room.isAvailable"
+              ></span>
+
+              {{ room.isAvailable ? 'This room is available' : 'This room is unavailable' }}
+            </div>
+
+            <!-- Error -->
+            @if (reservationError()) {
+              <div class="room-details__message room-details__message--error">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {{ reservationError() }}
+              </div>
+            }
+
+            <!-- Success -->
+            @if (reservationSuccess()) {
+              <div class="room-details__message room-details__message--success">
+                <i class="fa-solid fa-circle-check"></i>
+                {{ reservationSuccess() }}
+              </div>
+            }
+
+            <!-- Submit -->
+            <button
+              class="room-details__booking-button"
+              [disabled]="!room.isAvailable || reservationLoading()"
+              (click)="reserveRoom()"
+            >
+              @if (reservationLoading()) {
+                <span>Processing reservation...</span>
+                <i class="fa-solid fa-spinner fa-spin"></i>
+              } @else {
+                <span>Reserve this room</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              }
+            </button>
+
+            <p class="room-details__booking-note">
+              <i class="fa-solid fa-shield-halved"></i>
+              Your perfect stay starts here.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  }
+</section>

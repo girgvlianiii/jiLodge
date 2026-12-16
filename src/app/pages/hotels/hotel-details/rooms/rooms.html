@@ -1,7 +1,5 @@
-
 <section class="rooms">
   <div class="rooms__container">
-
     <!-- Header -->
     <div class="rooms__header">
       <div class="rooms__heading">
@@ -10,8 +8,8 @@
         <h2>Explore our <span>rooms</span></h2>
 
         <p>
-          Find the perfect space for your stay.
-          Comfort, elegance, and thoughtful details in every room.
+          Find the perfect space for your stay. Comfort, elegance, and thoughtful details in every
+          room.
         </p>
       </div>
 
@@ -80,18 +78,10 @@
     @else {
       <div class="rooms__grid">
         @for (room of rooms(); track room.id; let i = $index) {
-          <article
-            class="room-card"
-            [style.animation-delay]="i * 100 + 'ms'"
-          >
-
+          <article class="room-card" [style.animation-delay]="i * 100 + 'ms'">
             <!-- Image -->
             <div class="room-card__image">
-              <img
-                [src]="room.thumbnail"
-                [alt]="room.roomType + ' room'"
-                loading="lazy"
-              />
+              <img [src]="room.thumbnail" [alt]="room.roomType + ' room'" loading="lazy" />
 
               <span
                 class="room-card__availability"
@@ -102,14 +92,11 @@
                 {{ room.isAvailable ? 'Available' : 'Unavailable' }}
               </span>
 
-              <span class="room-card__number">
-                Room {{ room.roomNumber }}
-              </span>
+              <span class="room-card__number"> Room {{ room.roomNumber }} </span>
             </div>
 
             <!-- Content -->
             <div class="room-card__content">
-
               <div class="room-card__top">
                 <div>
                   <span class="room-card__label">ROOM TYPE</span>
@@ -119,9 +106,8 @@
                 <div class="room-card__rating">
                   <i class="fa-solid fa-star"></i>
                   <span>{{ room.averageRating || 'New' }}</span>
-                  <span class="room-card__reviews">
-                    ({{ room.reviewCount }})
-                  </span>
+
+                  <span class="room-card__reviews"> ({{ room.reviewCount }}) </span>
                 </div>
               </div>
 
@@ -147,15 +133,20 @@
                   <span>/ night</span>
                 </div>
 
-                <button
-                  class="room-card__button"
-                  [disabled]="!room.isAvailable"
-                >
-                  View room
-                  <i class="fa-solid fa-arrow-right"></i>
-                </button>
+                @if (room.isAvailable) {
+                  <a
+                    class="room-card__button"
+                    [routerLink]="['/hotels', hotelId(), 'rooms', room.id]"
+                  >
+                    View room
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </a>
+                } @else {
+                  <button class="room-card__button room-card__button--disabled" disabled>
+                    Unavailable
+                  </button>
+                }
               </div>
-
             </div>
           </article>
         }
@@ -164,7 +155,6 @@
       <!-- Pagination -->
       @if (totalPages() > 1) {
         <div class="rooms__pagination">
-
           <button
             class="rooms__page-arrow"
             [disabled]="currentPage() === 1"
@@ -185,10 +175,8 @@
           >
             <i class="fa-solid fa-arrow-right"></i>
           </button>
-
         </div>
       }
     }
-
   </div>
 </section>

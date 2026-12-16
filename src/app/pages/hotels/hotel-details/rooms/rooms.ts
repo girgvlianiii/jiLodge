@@ -1,5 +1,7 @@
+
 import { Component, inject, input, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 import { RoomsService } from '../../../../core/services/room-service';
 import { Room } from '../../../../core/models/room-models';
@@ -7,7 +9,7 @@ import { Room } from '../../../../core/models/room-models';
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './rooms.html',
   styleUrl: './rooms.scss',
 })
@@ -31,7 +33,6 @@ export class Rooms {
   constructor() {
     effect(() => {
       const id = this.hotelId();
-
       this.loadRooms(id, 1);
     });
   }
