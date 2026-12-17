@@ -1,1 +1,241 @@
-<p>saves works!</p>
+<main class="saves-page">
+  <div class="saves-page__container">
+    <!-- Page Header -->
+    <header class="page-header">
+      <div class="page-header__eyebrow">
+        <span></span>
+        YOUR COLLECTION
+      </div>
+
+      <h1>Your <em>Saved</em> Places</h1>
+
+      <p>All the hotels and rooms you've kept close. Your next getaway might be waiting here.</p>
+    </header>
+
+    <!-- Saved Hotels -->
+    <section class="saved-section">
+      <div class="section-header">
+        <div class="section-header__info">
+          <span class="section-header__eyebrow">YOUR COLLECTION</span>
+          <h2>Saved Hotels</h2>
+          <p>Hotels worth coming back to.</p>
+        </div>
+
+        <div class="section-header__count">
+          <span>{{ hotelTotalCount() }}</span>
+          {{ hotelTotalCount() === 1 ? 'HOTEL' : 'HOTELS' }}
+        </div>
+      </div>
+
+      @if (hotelsLoading()) {
+        <div class="loading-state">
+          <div class="loading-state__spinner"></div>
+          <p>Loading your saved hotels...</p>
+        </div>
+      } @else if (hotelError()) {
+        <div class="message-state message-state--error">
+          <span>{{ hotelError() }}</span>
+          <button type="button" (click)="loadSavedHotels()">Try again</button>
+        </div>
+      } @else if (savedHotels().length === 0) {
+        <div class="empty-state">
+          <div class="empty-state__icon">♡</div>
+          <h3>No saved hotels yet</h3>
+          <p>When you find a hotel you love, save it here and it'll be waiting for you.</p>
+        </div>
+      } @else {
+        <div class="hotels-grid">
+          @for (hotel of savedHotels(); track hotel.id) {
+            <article class="hotel-card" (click)="openHotel(hotel.id)">
+              <div class="hotel-card__image">
+                <img [src]="hotel.thumbnail" [alt]="hotel.name" loading="lazy" />
+
+                <span class="hotel-card__rating"> ★ {{ hotel.starRating | number: '1.1-1'}} STAR </span>
+
+                <button
+                  class="hotel-card__remove"
+                  type="button"
+                  [disabled]="deletingHotelId() === hotel.id"
+                  (click)="$event.stopPropagation(); removeHotel(hotel.id)"
+                  [attr.aria-label]="'Remove ' + hotel.name + ' from saved hotels'"
+                  title="Remove from saved"
+                >
+                  @if (deletingHotelId() === hotel.id) {
+                    <span class="button-spinner"></span>
+                  } @else {
+                    ×
+                  }
+                </button>
+              </div>
+
+              <div class="hotel-card__content">
+                <div class="hotel-card__location">
+                  {{ hotel.address.city }}, {{ hotel.address.country }}
+                </div>
+
+                <h3>{{ hotel.name }}</h3>
+
+                <div class="hotel-card__details">
+                  <span>
+                    <strong>{{ hotel.averageRating | number: '1.1-1'}}</strong> / 5 rating
+                  </span>
+
+                  <span>{{ hotel.reviewCount }} reviews</span>
+                </div>
+
+                <div class="hotel-card__footer">
+                  <span>{{ hotel.roomCount }} rooms available</span>
+                  <span class="hotel-card__arrow">↗</span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (hotelTotalPages() > 1) {
+          <div class="pagination">
+            <span> Page {{ hotelPage() }} of {{ hotelTotalPages() }} </span>
+
+            <div class="pagination__controls">
+              <button
+                type="button"
+                (click)="previousHotelPage()"
+                [disabled]="hotelPage() === 1 || hotelsLoading()"
+              >
+                ←
+              </button>
+
+              <button
+                type="button"
+                (click)="nextHotelPage()"
+                [disabled]="hotelPage() === hotelTotalPages() || hotelsLoading()"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Saved Rooms -->
+    <section class="saved-section">
+      <div class="section-header">
+        <div class="section-header__info">
+          <span class="section-header__eyebrow">YOUR COLLECTION</span>
+          <h2>Saved Rooms</h2>
+          <p>Spaces that caught your eye.</p>
+        </div>
+
+        <div class="section-header__count">
+          <span>{{ roomTotalCount() }}</span>
+          {{ roomTotalCount() === 1 ? 'ROOM' : 'ROOMS' }}
+        </div>
+      </div>
+
+      @if (roomsLoading()) {
+        <div class="loading-state">
+          <div class="loading-state__spinner"></div>
+          <p>Loading your saved rooms...</p>
+        </div>
+      } @else if (roomError()) {
+        <div class="message-state message-state--error">
+          <span>{{ roomError() }}</span>
+          <button type="button" (click)="loadSavedRooms()">Try again</button>
+        </div>
+      } @else if (savedRooms().length === 0) {
+        <div class="empty-state">
+          <div class="empty-state__icon">♡</div>
+          <h3>No saved rooms yet</h3>
+          <p>Found a room that feels just right? Save it and find it here whenever you need it.</p>
+        </div>
+      } @else {
+        <div class="rooms-grid">
+          @for (room of savedRooms(); track room.id) {
+            <article class="room-card" (click)="openRoom(room.id)">
+              <div class="room-card__image">
+                <img [src]="room.thumbnail" [alt]="room.roomType + ' room'" loading="lazy" />
+
+                <span
+                  class="room-card__availability"
+                  [class.room-card__availability--unavailable]="!room.isAvailable"
+                >
+                  {{ room.isAvailable ? 'Available' : 'Unavailable' }}
+                </span>
+
+                <button
+                  class="room-card__remove"
+                  type="button"
+                  [disabled]="deletingRoomId() === room.id"
+                  (click)="$event.stopPropagation(); removeRoom(room.id)"
+                  [attr.aria-label]="'Remove room ' + room.roomNumber + ' from saved rooms'"
+                  title="Remove from saved"
+                >
+                  @if (deletingRoomId() === room.id) {
+                    <span class="button-spinner"></span>
+                  } @else {
+                    ×
+                  }
+                </button>
+              </div>
+
+              <div class="room-card__content">
+                <div class="room-card__eyebrow">
+                  {{ room.roomType }}
+                </div>
+
+                <h3>Room {{ room.roomNumber }}</h3>
+
+                <div class="room-card__features">
+                  <span>{{ room.capacity }} Guests</span>
+                  <span>{{ room.bedCount }} Beds</span>
+                </div>
+
+                <div class="room-card__rating">
+                  <span>★</span>
+                  {{ room.averageRating }} / 5
+                  <span class="room-card__reviews"> ({{ room.reviewCount }} reviews) </span>
+                </div>
+
+                <div class="room-card__footer">
+                  <div class="room-card__price">
+                    <strong>${{ room.pricePerNight }}</strong>
+                    <span>/ night</span>
+                  </div>
+
+                  <span class="room-card__arrow">↗</span>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        @if (roomTotalPages() > 1) {
+          <div class="pagination">
+            <span> Page {{ roomPage() }} of {{ roomTotalPages() }} </span>
+
+            <div class="pagination__controls">
+              <button
+                type="button"
+                (click)="previousRoomPage()"
+                [disabled]="roomPage() === 1 || roomsLoading()"
+              >
+                ←
+              </button>
+
+              <button
+                type="button"
+                (click)="nextRoomPage()"
+                [disabled]="roomPage() === roomTotalPages() || roomsLoading()"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </div>
+</main>
