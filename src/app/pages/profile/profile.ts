@@ -1,10 +1,11 @@
+
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { UsersService } from '../../core/services/profile-service';
 
-import { User } from '../../core/models/user-models';
+import { User, EditUserRequest } from '../../core/models/user-models';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
@@ -113,7 +114,27 @@ export class Profile implements OnInit {
     this.isSaving.set(true);
     this.clearMessages();
 
-    this.usersService.editUser(this.editForm.getRawValue()).subscribe({
+    const formValue = this.editForm.getRawValue();
+
+    const request: EditUserRequest = {
+      firstName: formValue.firstName,
+      lastName: formValue.lastName,
+      email: formValue.email,
+      ...(formValue.phoneNumber && {
+        phoneNumber: formValue.phoneNumber,
+      }),
+      ...(formValue.address && {
+        address: formValue.address,
+      }),
+      ...(formValue.pictureUrl && {
+        pictureUrl: formValue.pictureUrl,
+      }),
+      ...(formValue.dateOfBirth && {
+        dateOfBirth: formValue.dateOfBirth,
+      }),
+    };
+
+    this.usersService.editUser(request).subscribe({
       next: () => {
         this.isSaving.set(false);
         this.isEditing.set(false);

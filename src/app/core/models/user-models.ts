@@ -19,15 +19,14 @@ export interface UserResponse {
 }
 
 export interface EditUserRequest {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phoneNumber: string;
-  address: string;
-  pictureUrl: string;
-  dateOfBirth: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phoneNumber?: string;
+  address?: string;
+  pictureUrl?: string;
+  dateOfBirth?: string;
 }
-
 export interface EditUserResponse {
   data: number;
   meta: ApiMeta;
