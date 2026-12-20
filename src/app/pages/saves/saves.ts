@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { SavedHotel, SavedRoom } from '../../core/models/save-models';
 import { SavesService } from '../../core/services/saves-service';
 import { Router } from '@angular/router';
+import { RoomsService } from '../../core/services/room-service';
 
 @Component({
   selector: 'app-saves',
@@ -14,6 +15,7 @@ import { Router } from '@angular/router';
 export class Saves implements OnInit {
   private savesService = inject(SavesService);
   private router = inject(Router);
+  private roomsService = inject(RoomsService);
 
   protected savedHotels = signal<SavedHotel[]>([]);
   protected savedRooms = signal<SavedRoom[]>([]);
@@ -68,8 +70,17 @@ export class Saves implements OnInit {
     this.router.navigate(['/hotels', id]);
   }
 
-  openRoom(id: number): void {
-    this.router.navigate(['/rooms', id]);
+  openRoom(roomId: number): void {
+    this.roomsService.getRoomDetails(roomId).subscribe({
+      next: (response) => {
+        const room = response.data;
+
+        this.router.navigate(['/hotels', room.hotelId, 'rooms', room.id]);
+      },
+      error: (err) => {
+        console.error('Failed to load room details:', err);
+      },
+    });
   }
 
   loadSavedRooms(): void {
