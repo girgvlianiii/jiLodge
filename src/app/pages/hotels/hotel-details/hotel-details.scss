@@ -419,3 +419,50 @@
 .state-message {
   animation: fadeIn 0.4s ease both;
 }
+
+.hotel-save {
+  margin-top: 20px;
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-primary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    transition: var(--transition-base);
+
+    &:hover:not(:disabled) {
+      background: var(--color-primary-soft);
+      transform: translateY(-2px);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.75;
+    }
+
+    &--saved {
+      background: var(--color-primary-soft);
+    }
+  }
+
+  &__success,
+  &__error {
+    margin-top: 9px;
+    font-size: var(--text-xs);
+  }
+
+  &__success {
+    color: var(--color-success);
+  }
+
+  &__error {
+    color: var(--color-danger);
+  }
+}

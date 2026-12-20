@@ -1,12 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { RoomsService } from '../../../../../core/services/room-service';
 import { RoomDetails as RoomDetailsModel } from '../../../../../core/models/room-models';
 import { Reviews } from '../../../../../components/reviews/reviews';
 import { ReservationsService } from '../../../../../core/services/reservations-service';
 import { ReservationRequest } from '../../../../../core/models/reservation-models';
+import { TokenService } from '../../../../../core/services/token-service';
+import { SavesService } from '../../../../../core/services/saves-service';
 
 @Component({
   selector: 'app-room-details',
@@ -18,10 +20,21 @@ import { ReservationRequest } from '../../../../../core/models/reservation-model
 export class RoomDetails {
   private roomsService = inject(RoomsService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private tokenService = inject(TokenService);
+  private savesService = inject(SavesService);
 
   room = signal<RoomDetailsModel | null>(null);
   loading = signal(true);
   error = signal<string | null>(null);
+
+  // Save room
+  isSaved = signal(false);
+  isSaving = signal(false);
+  isCheckingSave = signal(false);
+
+  saveSuccess = signal('');
+  saveError = signal('');
 
   selectedImage = signal(0);
 
@@ -190,6 +203,12 @@ export class RoomDetails {
       next: (response) => {
         this.room.set(response.data);
         this.loading.set(false);
+
+        this.isSaved.set(false);
+        this.saveSuccess.set('');
+        this.saveError.set('');
+
+        this.checkIfSaved(response.data.id);
       },
       error: (err) => {
         console.error('Failed to load room details:', err);
@@ -242,5 +261,70 @@ export class RoomDetails {
 
   retry(): void {
     this.loadRoomDetails();
+  }
+
+  // CHECK IF ROOM IS ALREADY SAVED
+  private checkIfSaved(roomId: number): void {
+    if (!this.tokenService.isAuthenticated()) return;
+
+    this.isCheckingSave.set(true);
+
+    this.savesService.getSavedRooms(1, 1).subscribe({
+      next: (response) => {
+        const totalCount = response.data.totalCount;
+
+        if (totalCount === 0) {
+          this.isSaved.set(false);
+          this.isCheckingSave.set(false);
+          return;
+        }
+
+        this.savesService.getSavedRooms(totalCount, 1).subscribe({
+          next: (savedResponse) => {
+            this.isSaved.set(savedResponse.data.items.some((item) => item.id === roomId));
+
+            this.isCheckingSave.set(false);
+          },
+          error: () => {
+            this.isCheckingSave.set(false);
+          },
+        });
+      },
+      error: () => {
+        this.isCheckingSave.set(false);
+      },
+    });
+  }
+
+  // SAVE ROOM
+  saveRoom(): void {
+    const room = this.room();
+
+    if (!room || this.isSaving() || this.isSaved()) return;
+
+    if (!this.tokenService.isAuthenticated()) {
+      this.router.navigate(['/auth/login'], {
+        queryParams: { returnUrl: this.router.url },
+      });
+      return;
+    }
+
+    this.isSaving.set(true);
+    this.saveSuccess.set('');
+    this.saveError.set('');
+
+    this.savesService.saveRoom(room.id).subscribe({
+      next: () => {
+        this.isSaved.set(true);
+        this.isSaving.set(false);
+        this.saveSuccess.set('Room added to your saved rooms.');
+      },
+      error: (error) => {
+        console.error('Failed to save room:', error);
+
+        this.isSaving.set(false);
+        this.saveError.set('Could not save this room. Please try again.');
+      },
+    });
   }
 }

@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HotelsService } from '../../../core/services/hotels-service';
 import {
   HotelDetails as HotelDetailsModel,
@@ -8,6 +8,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { Rooms } from './rooms/rooms';
 import { Reviews } from '../../../components/reviews/reviews';
+import { TokenService } from '../../../core/services/token-service';
+import { SavesService } from '../../../core/services/saves-service';
 
 @Component({
   selector: 'app-hotel-details',
@@ -19,6 +21,18 @@ import { Reviews } from '../../../components/reviews/reviews';
 export class HotelDetails {
   private route = inject(ActivatedRoute);
   private hotelsService = inject(HotelsService);
+
+  private router = inject(Router);
+  private savesService = inject(SavesService);
+  private tokenService = inject(TokenService);
+
+  // SAVE HOTEL
+  isSaved = signal(false);
+  isSaving = signal(false);
+  isCheckingSave = signal(false);
+
+  saveSuccess = signal('');
+  saveError = signal('');
 
   hotel = signal<HotelDetailsModel | null>(null);
   isLoading = signal(true);
@@ -37,6 +51,8 @@ export class HotelDetails {
       next: (response) => {
         this.hotel.set(response.data);
         this.isLoading.set(false);
+
+        this.checkIfSaved(response.data.id);
       },
       error: () => {
         this.errorMessage.set('Failed to load hotel details.');
@@ -63,4 +79,68 @@ export class HotelDetails {
     { key: 'Concierge', label: 'Concierge', icon: 'fa-user-tie' },
     { key: 'BusinessCenter', label: 'Business center', icon: 'fa-briefcase' },
   ];
+
+  // CHECK IF HOTEL IS ALREADY SAVED
+  private checkIfSaved(hotelId: number): void {
+    if (!this.tokenService.isAuthenticated()) return;
+
+    this.isCheckingSave.set(true);
+
+    this.savesService.getSavedHotels(1, 1).subscribe({
+      next: (response) => {
+        const totalCount = response.data.totalCount;
+
+        if (totalCount === 0) {
+          this.isSaved.set(false);
+          this.isCheckingSave.set(false);
+          return;
+        }
+
+        this.savesService.getSavedHotels(totalCount, 1).subscribe({
+          next: (savedResponse) => {
+            this.isSaved.set(savedResponse.data.items.some((item) => item.id === hotelId));
+            this.isCheckingSave.set(false);
+          },
+          error: () => {
+            this.isCheckingSave.set(false);
+          },
+        });
+      },
+      error: () => {
+        this.isCheckingSave.set(false);
+      },
+    });
+  }
+  // SAVE HOTEL
+  saveHotel(): void {
+    const hotel = this.hotel();
+
+    if (!hotel || this.isSaving() || this.isSaved()) return;
+
+    // Redirect guests to login
+    if (!this.tokenService.isAuthenticated()) {
+      this.router.navigate(['/auth/login'], {
+        queryParams: { returnUrl: this.router.url },
+      });
+      return;
+    }
+
+    this.isSaving.set(true);
+    this.saveSuccess.set('');
+    this.saveError.set('');
+
+    this.savesService.saveHotel(hotel.id).subscribe({
+      next: () => {
+        this.isSaved.set(true);
+        this.isSaving.set(false);
+        this.saveSuccess.set('Hotel added to your saved hotels.');
+      },
+      error: (error) => {
+        console.error('Failed to save hotel:', error);
+
+        this.isSaving.set(false);
+        this.saveError.set('Could not save this hotel. Please try again.');
+      },
+    });
+  }
 }

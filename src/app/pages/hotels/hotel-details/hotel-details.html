@@ -33,6 +33,43 @@
             {{ hotel.address.street }}, {{ hotel.address.city }},
             {{ hotel.address.country }}
           </div>
+
+          <!-- Save hotel -->
+          <div class="hotel-save">
+            <button
+              type="button"
+              class="hotel-save__button"
+              [class.hotel-save__button--saved]="isSaved()"
+              [disabled]="isSaving() || isCheckingSave() || isSaved()"
+              (click)="saveHotel()"
+            >
+              @if (isCheckingSave()) {
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Checking...
+              } @else if (isSaving()) {
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Saving...
+              } @else if (isSaved()) {
+                <i class="fa-solid fa-bookmark"></i>
+                Saved
+              } @else {
+                <i class="fa-regular fa-bookmark"></i>
+                Save hotel
+              }
+            </button>
+
+            @if (saveSuccess()) {
+              <p class="hotel-save__success">
+                {{ saveSuccess() }}
+              </p>
+            }
+
+            @if (saveError()) {
+              <p class="hotel-save__error">
+                {{ saveError() }}
+              </p>
+            }
+          </div>
         </div>
 
         <div class="rating">
@@ -145,5 +182,7 @@
   }
 </main>
 
-<app-rooms [hotelId]="hotel()!.id"></app-rooms>
-<app-reviews [hotelId]="hotel()!.id"></app-reviews>
+@if (hotel(); as hotel) {
+  <app-rooms [hotelId]="hotel.id"></app-rooms>
+  <app-reviews [hotelId]="hotel.id"></app-reviews>
+}

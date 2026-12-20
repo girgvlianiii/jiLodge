@@ -81,13 +81,48 @@
           </div>
         </div>
 
-        <span
-          class="room-details__availability"
-          [class.room-details__availability--unavailable]="!room.isAvailable"
-        >
-          <span></span>
-          {{ room.isAvailable ? 'Available for booking' : 'Currently unavailable' }}
-        </span>
+        <div class="room-details__header-actions">
+          <span
+            class="room-details__availability"
+            [class.room-details__availability--unavailable]="!room.isAvailable"
+          >
+            <span></span>
+            {{ room.isAvailable ? 'Available for booking' : 'Currently unavailable' }}
+          </span>
+
+          <!-- Save room -->
+          <div class="room-details__save">
+            <button
+              type="button"
+              class="room-details__save-button"
+              [class.room-details__save-button--saved]="isSaved()"
+              [disabled]="isSaving() || isCheckingSave() || isSaved()"
+              (click)="saveRoom()"
+            >
+              @if (isCheckingSave()) {
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Checking...
+              } @else if (isSaving()) {
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Saving...
+              } @else if (isSaved()) {
+                <i class="fa-solid fa-bookmark"></i>
+                Saved
+              } @else {
+                <i class="fa-regular fa-bookmark"></i>
+                Save room
+              }
+            </button>
+
+            @if (saveSuccess()) {
+              <p class="room-details__save-success">{{ saveSuccess() }}</p>
+            }
+
+            @if (saveError()) {
+              <p class="room-details__save-error">{{ saveError() }}</p>
+            }
+          </div>
+        </div>
       </header>
 
       <!-- Gallery -->
