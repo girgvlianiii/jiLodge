@@ -3,6 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Reservation, UpdateReservationRequest } from '../../core/models/reservation-models';
 import { ReservationsService } from '../../core/services/reservations-service';
+import { RoomsService } from '../../core/services/room-service';
 
 type ReservationTab = 'upcoming' | 'completed' | 'cancelled';
 
@@ -15,6 +16,7 @@ type ReservationTab = 'upcoming' | 'completed' | 'cancelled';
 })
 export class Reservations implements OnInit {
   private reservationsService = inject(ReservationsService);
+  private roomsService = inject(RoomsService);
 
   reservations = signal<Reservation[]>([]);
   loading = signal(true);
@@ -33,6 +35,9 @@ export class Reservations implements OnInit {
   saving = signal(false);
   deleting = signal(false);
   actionError = signal<string | null>(null);
+
+  roomCapacity = signal<number | null>(null);
+  loadingRoomCapacity = signal(false);
 
   editCheckIn = '';
   editCheckOut = '';
@@ -154,13 +159,34 @@ export class Reservations implements OnInit {
     this.editGuests = reservation.numberOfGuests;
     this.editRequests = reservation.specialRequests || '';
 
+    this.roomCapacity.set(null);
+    this.loadingRoomCapacity.set(true);
     this.actionError.set(null);
+
+    this.roomsService.getRoomDetails(reservation.roomId).subscribe({
+      next: (response) => {
+        if (this.editingReservation()?.id !== reservation.id) return;
+
+        this.roomCapacity.set(response.data.capacity);
+        this.loadingRoomCapacity.set(false);
+      },
+      error: (err) => {
+        console.error('Failed to load room capacity:', err);
+
+        if (this.editingReservation()?.id !== reservation.id) return;
+
+        this.loadingRoomCapacity.set(false);
+        this.actionError.set('Could not load room capacity. Please close and try again.');
+      },
+    });
   }
 
   closeEditModal(): void {
     if (this.saving()) return;
 
     this.editingReservation.set(null);
+    this.roomCapacity.set(null);
+    this.loadingRoomCapacity.set(false);
     this.actionError.set(null);
   }
 
@@ -184,8 +210,18 @@ export class Reservations implements OnInit {
       return;
     }
 
+    if (this.loadingRoomCapacity() || this.roomCapacity() === null) {
+      this.actionError.set('Room capacity is still loading. Please try again.');
+      return;
+    }
+
     if (!Number.isInteger(this.editGuests) || this.editGuests < 1) {
       this.actionError.set('Please enter a valid number of guests.');
+      return;
+    }
+
+    if (this.editGuests > this.roomCapacity()!) {
+      this.actionError.set(`This room accommodates a maximum of ${this.roomCapacity()} guests.`);
       return;
     }
 
@@ -203,13 +239,16 @@ export class Reservations implements OnInit {
       next: () => {
         this.saving.set(false);
         this.editingReservation.set(null);
+        this.roomCapacity.set(null);
         this.loadReservations();
       },
       error: (err) => {
         console.error('Failed to update reservation:', err);
+
         this.actionError.set(
           err.error?.message || 'Could not update your reservation. Please try again.',
         );
+
         this.saving.set(false);
       },
     });

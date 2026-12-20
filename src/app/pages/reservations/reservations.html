@@ -1,7 +1,5 @@
-
 <section class="reservations">
   <div class="reservations__container">
-
     <header class="reservations__header">
       <div>
         <span class="reservations__eyebrow">YOUR STAYS</span>
@@ -89,9 +87,15 @@
           <div>
             <h2>
               @switch (activeTab()) {
-                @case ('upcoming') { Upcoming stays }
-                @case ('completed') { Your past stays }
-                @case ('cancelled') { Cancelled stays }
+                @case ('upcoming') {
+                  Upcoming stays
+                }
+                @case ('completed') {
+                  Your past stays
+                }
+                @case ('cancelled') {
+                  Cancelled stays
+                }
               }
             </h2>
             <p>{{ totalCount() }} reservations in total</p>
@@ -101,7 +105,6 @@
         <div class="reservations__list">
           @for (reservation of filteredReservations(); track reservation.id) {
             <article class="reservation-card">
-
               <div class="reservation-card__main">
                 <div class="reservation-card__hotel">
                   <div class="reservation-card__hotel-icon">
@@ -111,9 +114,7 @@
                   <div class="reservation-card__hotel-info">
                     <span class="reservation-card__label">HOTEL</span>
                     <h3>{{ reservation.hotelName }}</h3>
-                    <p>
-                      {{ reservation.roomType }} · Room {{ reservation.roomNumber }}
-                    </p>
+                    <p>{{ reservation.roomType }} · Room {{ reservation.roomNumber }}</p>
                   </div>
                 </div>
 
@@ -290,14 +291,24 @@
 
         <div class="reservation-modal__field">
           <label for="edit-guests">Number of guests</label>
+
           <input
             id="edit-guests"
             type="number"
             name="guests"
             min="1"
+            [max]="roomCapacity()"
+            step="1"
             [(ngModel)]="editGuests"
+            [disabled]="loadingRoomCapacity() || roomCapacity() === null"
             required
           />
+
+          @if (loadingRoomCapacity()) {
+            <small>Loading room capacity...</small>
+          } @else if (roomCapacity() !== null) {
+            <small>Maximum capacity: {{ roomCapacity() }} guests</small>
+          }
         </div>
 
         <div class="reservation-modal__field">
@@ -328,7 +339,7 @@
           <button
             type="submit"
             class="reservations__button reservations__button--primary"
-            [disabled]="saving()"
+            [disabled]="saving() || loadingRoomCapacity() || roomCapacity() === null"
           >
             @if (saving()) {
               Saving...
@@ -341,7 +352,6 @@
     </div>
   </div>
 }
-
 @if (deletingReservation(); as reservation) {
   <div class="reservation-modal" (click)="closeDeleteModal()">
     <div
@@ -358,8 +368,7 @@
       <h2 id="delete-reservation-title">Delete reservation?</h2>
       <p>
         Are you sure you want to delete your reservation at
-        <strong>{{ reservation.hotelName }}</strong>?
-        This action cannot be undone.
+        <strong>{{ reservation.hotelName }}</strong>? This action cannot be undone.
       </p>
 
       @if (actionError()) {
