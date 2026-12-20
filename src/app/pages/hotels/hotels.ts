@@ -1,9 +1,9 @@
+
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HotelsService } from '../../core/services/hotels-service';
 import { Hotel, HotelFilter } from '../../core/models/hotel-models';
-import { Router } from '@angular/router';
-import { Rooms } from './hotel-details/rooms/rooms';
 
 type HotelsMode = 'all' | 'search' | 'filter';
 
@@ -17,6 +17,7 @@ type HotelsMode = 'all' | 'search' | 'filter';
 export class Hotels implements OnInit {
   private hotelsService = inject(HotelsService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   hotels = signal<Hotel[]>([]);
 
@@ -46,35 +47,124 @@ export class Hotels implements OnInit {
   private activeMode: HotelsMode = 'all';
 
   ngOnInit(): void {
-    this.getHotels();
+    this.route.queryParamMap.subscribe((params) => {
+      // Restore values from URL
+      this.searchQuery.set(params.get('Search') ?? '');
+
+      this.city.set(params.get('City') ?? '');
+      this.country.set(params.get('Country') ?? '');
+
+      this.minStarRating.set(this.toNumber(params.get('MinStarRating')));
+      this.maxStarRating.set(this.toNumber(params.get('MaxStarRating')));
+
+      this.minRating.set(this.toNumber(params.get('MinRating')));
+      this.maxRating.set(this.toNumber(params.get('MaxRating')));
+
+      this.sortBy.set(params.get('SortBy') ?? '');
+      this.sortDescending.set(params.get('SortDescending') === 'true');
+
+      this.currentPage.set(Math.max(1, this.toNumber(params.get('Page')) ?? 1));
+      this.take.set(Math.max(1, this.toNumber(params.get('Take')) ?? 10));
+
+      // Determine which API endpoint to use
+      const hasFilters =
+        !!this.city() ||
+        !!this.country() ||
+        this.minStarRating() !== undefined ||
+        this.maxStarRating() !== undefined ||
+        this.minRating() !== undefined ||
+        this.maxRating() !== undefined ||
+        !!this.sortBy() ||
+        this.sortDescending();
+
+      if (hasFilters) {
+        this.activeMode = 'filter';
+      } else if (this.searchQuery().trim()) {
+        this.activeMode = 'search';
+      } else {
+        this.activeMode = 'all';
+      }
+
+      this.loadHotels();
+    });
+  }
+
+  private toNumber(value: string | null): number | undefined {
+    if (value === null || value === '') {
+      return undefined;
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number) ? number : undefined;
   }
 
   getHotels(): void {
-    this.activeMode = 'all';
-    this.loadHotels();
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: this.getEmptyQueryParams(),
+      queryParamsHandling: 'merge',
+    });
   }
 
   searchHotels(): void {
     const query = this.searchQuery().trim();
 
-    if (!query) {
-      this.currentPage.set(1);
-      this.getHotels();
-      return;
-    }
-
-    this.activeMode = 'search';
-    this.currentPage.set(1);
-    this.loadHotels();
+    this.updateQueryParams({
+      Search: query || null,
+      City: null,
+      Country: null,
+      MinStarRating: null,
+      MaxStarRating: null,
+      MinRating: null,
+      MaxRating: null,
+      SortBy: null,
+      SortDescending: null,
+      Page: 1,
+    });
   }
 
   filterHotels(): void {
-    this.activeMode = 'filter';
-    this.currentPage.set(1);
-    this.loadHotels();
+    this.updateQueryParams({
+      Search: this.searchQuery().trim() || null,
+      City: this.city().trim() || null,
+      Country: this.country().trim() || null,
+      MinStarRating: this.minStarRating() ?? null,
+      MaxStarRating: this.maxStarRating() ?? null,
+      MinRating: this.minRating() ?? null,
+      MaxRating: this.maxRating() ?? null,
+      SortBy: this.sortBy() || null,
+      SortDescending: this.sortDescending() ? true : null,
+      Page: 1,
+      Take: this.take(),
+    });
   }
 
-  private loadHotels(): void {
+  private updateQueryParams(params: Record<string, string | number | boolean | null>): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: params,
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  private getEmptyQueryParams(): Record<string, null> {
+    return {
+      Search: null,
+      City: null,
+      Country: null,
+      MinStarRating: null,
+      MaxStarRating: null,
+      MinRating: null,
+      MaxRating: null,
+      SortBy: null,
+      SortDescending: null,
+      Page: null,
+      Take: null,
+    };
+  }
+
+  loadHotels(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
@@ -89,8 +179,8 @@ export class Hotels implements OnInit {
     } else if (this.activeMode === 'filter') {
       const filters: HotelFilter = {
         Search: this.searchQuery().trim() || undefined,
-        City: this.city() || undefined,
-        Country: this.country() || undefined,
+        City: this.city().trim() || undefined,
+        Country: this.country().trim() || undefined,
         MinStarRating: this.minStarRating(),
         MaxStarRating: this.maxStarRating(),
         MinRating: this.minRating(),
@@ -123,15 +213,17 @@ export class Hotels implements OnInit {
 
   nextPage(): void {
     if (this.currentPage() < this.totalPages()) {
-      this.currentPage.update((page) => page + 1);
-      this.loadHotels();
+      this.updateQueryParams({
+        Page: this.currentPage() + 1,
+      });
     }
   }
 
   previousPage(): void {
     if (this.currentPage() > 1) {
-      this.currentPage.update((page) => page - 1);
-      this.loadHotels();
+      this.updateQueryParams({
+        Page: this.currentPage() - 1,
+      });
     }
   }
 
@@ -145,7 +237,6 @@ export class Hotels implements OnInit {
     this.maxRating.set(undefined);
     this.sortBy.set('');
     this.sortDescending.set(false);
-    this.currentPage.set(1);
 
     this.getHotels();
   }

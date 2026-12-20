@@ -17,13 +17,8 @@
       <div class="hotels__search">
         <span class="hotels__search-icon">⌕</span>
 
-        <input
-          type="text"
-          placeholder="Search hotels, destinations..."
-          [value]="searchQuery()"
-          (input)="searchQuery.set($any($event.target).value)"
-          (keydown.enter)="searchHotels()"
-        />
+        <input type="text" placeholder="Search hotels, destinations..." [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)" (keydown.enter)="searchHotels()" />
 
         <button (click)="searchHotels()">Search</button>
       </div>
@@ -56,22 +51,12 @@
           <h4>Location</h4>
 
           <label for="city">City</label>
-          <input
-            id="city"
-            type="text"
-            placeholder="Enter city"
-            [value]="city()"
-            (input)="city.set($any($event.target).value)"
-          />
+          <input id="city" type="text" placeholder="Enter city" [value]="city()"
+            (input)="city.set($any($event.target).value)" />
 
           <label for="country">Country</label>
-          <input
-            id="country"
-            type="text"
-            placeholder="Enter country"
-            [value]="country()"
-            (input)="country.set($any($event.target).value)"
-          />
+          <input id="country" type="text" placeholder="Enter country" [value]="country()"
+            (input)="country.set($any($event.target).value)" />
         </div>
 
         <!-- STAR RATING -->
@@ -79,13 +64,9 @@
           <h4>Hotel category</h4>
 
           <label for="minStars">Minimum stars</label>
-          <select
-            id="minStars"
-            [value]="minStarRating() ?? ''"
-            (change)="
+          <select id="minStars" [value]="minStarRating() ?? ''" (change)="
               minStarRating.set($any($event.target).value ? +$any($event.target).value : undefined)
-            "
-          >
+            ">
             <option value="">Any</option>
             <option value="1">1 star</option>
             <option value="2">2 stars</option>
@@ -95,13 +76,9 @@
           </select>
 
           <label for="maxStars">Maximum stars</label>
-          <select
-            id="maxStars"
-            [value]="maxStarRating() ?? ''"
-            (change)="
+          <select id="maxStars" [value]="maxStarRating() ?? ''" (change)="
               maxStarRating.set($any($event.target).value ? +$any($event.target).value : undefined)
-            "
-          >
+            ">
             <option value="">Any</option>
             <option value="1">1 star</option>
             <option value="2">2 stars</option>
@@ -116,13 +93,9 @@
           <h4>Guest rating</h4>
 
           <label for="minRating">Minimum rating</label>
-          <select
-            id="minRating"
-            [value]="minRating() ?? ''"
-            (change)="
+          <select id="minRating" [value]="minRating() ?? ''" (change)="
               minRating.set($any($event.target).value ? +$any($event.target).value : undefined)
-            "
-          >
+            ">
             <option value="">Any rating</option>
             <option value="1">1+</option>
             <option value="2">2+</option>
@@ -132,13 +105,9 @@
           </select>
 
           <label for="maxRating">Maximum rating</label>
-          <select
-            id="maxRating"
-            [value]="maxRating() ?? ''"
-            (change)="
+          <select id="maxRating" [value]="maxRating() ?? ''" (change)="
               maxRating.set($any($event.target).value ? +$any($event.target).value : undefined)
-            "
-          >
+            ">
             <option value="">Any rating</option>
             <option value="1">1</option>
             <option value="2">2</option>
@@ -160,11 +129,8 @@
           </select>
 
           <label class="filters__checkbox">
-            <input
-              type="checkbox"
-              [checked]="sortDescending()"
-              (change)="sortDescending.set($any($event.target).checked)"
-            />
+            <input type="checkbox" [checked]="sortDescending()"
+              (change)="sortDescending.set($any($event.target).checked)" />
             Descending order
           </label>
         </div>
@@ -177,80 +143,79 @@
       <!-- HOTEL LIST -->
       <div class="hotels__results">
         @if (isLoading()) {
-          <div class="hotels__state">
-            <div class="hotels__spinner"></div>
-            <p>Finding beautiful places to stay...</p>
-          </div>
+        <div class="hotels__state">
+          <div class="hotels__spinner"></div>
+          <p>Finding beautiful places to stay...</p>
+        </div>
 
         } @else if (errorMessage()) {
-          <div class="hotels__state hotels__state--error">
-            <h3>Something went wrong</h3>
-            <p>{{ errorMessage() }}</p>
-            <button (click)="getHotels()">Try again</button>
-          </div>
+        <div class="hotels__state hotels__state--error">
+          <h3>Something went wrong</h3>
+          <p>{{ errorMessage() }}</p>
+          <button (click)="loadHotels()">Try again</button>
+        </div>
 
         } @else if (hotels().length === 0) {
-          <div class="hotels__state">
-            <h3>No hotels found</h3>
-            <p>Try changing your search or filters.</p>
-            <button (click)="resetFilters()">Clear filters</button>
-          </div>
+        <div class="hotels__state">
+          <h3>No hotels found</h3>
+          <p>Try changing your search or filters.</p>
+          <button (click)="resetFilters()">Clear filters</button>
+        </div>
 
         } @else {
-          <div class="hotels__grid">
-            @for (hotel of hotels(); track hotel.id) {
-              <article class="hotel-card">
-                <div class="hotel-card__image">
-                  <img [src]="hotel.thumbnail" [alt]="hotel.name" loading="lazy" />
+        <div class="hotels__grid">
+          @for (hotel of hotels(); track hotel.id) {
+          <article class="hotel-card">
+            <div class="hotel-card__image">
+              <img [src]="hotel.thumbnail" [alt]="hotel.name" loading="lazy" />
 
-                  <span class="hotel-card__stars"> {{ hotel.starRating }} ★ </span>
-                </div>
+              <span class="hotel-card__stars"> {{ hotel.starRating }} ★ </span>
+            </div>
 
-                <div class="hotel-card__body">
-                  <div class="hotel-card__location">
-                    <span>⌖</span>
-                    {{ hotel.address.city }},
-                    {{ hotel.address.country }}
-                  </div>
+            <div class="hotel-card__body">
+              <div class="hotel-card__location">
+                <span>⌖</span>
+                {{ hotel.address.city }},
+                {{ hotel.address.country }}
+              </div>
 
-                  <h3>{{ hotel.name }}</h3>
+              <h3>{{ hotel.name }}</h3>
 
-                  <div class="hotel-card__rating">
-                    <span class="hotel-card__rating-score">
-                      {{ hotel.averageRating | number: '1.1-1' }}
-                    </span>
+              <div class="hotel-card__rating">
+                <span class="hotel-card__rating-score">
+                  {{ hotel.averageRating | number: '1.1-1' }}
+                </span>
 
-                    <span class="hotel-card__rating-star">★</span>
+                <span class="hotel-card__rating-star">★</span>
 
-                    <span class="hotel-card__reviews"> ({{ hotel.reviewCount }} reviews) </span>
-                  </div>
+                <span class="hotel-card__reviews"> ({{ hotel.reviewCount }} reviews) </span>
+              </div>
 
-                  <div class="hotel-card__footer">
-                    <span> {{ hotel.roomCount }} rooms </span>
+              <div class="hotel-card__footer">
+                <span> {{ hotel.roomCount }} rooms </span>
 
-                    <button type="button" (click)="goToDetails(hotel.id)">
-                      Explore hotel
-                      <span>→</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            }
-          </div>
+                <button type="button" (click)="goToDetails(hotel.id)">
+                  Explore hotel
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+          </article>
+          }
+        </div>
 
-          <!-- PAGINATION -->
-          <div class="hotels__pagination">
-            <button [disabled]="currentPage() === 1" (click)="previousPage()">← Previous</button>
+        <!-- PAGINATION -->
+        <div class="hotels__pagination">
+          <button [disabled]="currentPage() === 1" (click)="previousPage()">← Previous</button>
 
-            <span>
-              Page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages() }}</strong>
-            </span>
+          <span>
+            Page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages() }}</strong>
+          </span>
 
-            <button [disabled]="currentPage() >= totalPages()" (click)="nextPage()">Next →</button>
-          </div>
+          <button [disabled]="currentPage() >= totalPages()" (click)="nextPage()">Next →</button>
+        </div>
         }
       </div>
     </div>
   </section>
 </main>
-
