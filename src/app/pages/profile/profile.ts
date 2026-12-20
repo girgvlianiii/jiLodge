@@ -1,4 +1,3 @@
-
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,7 +5,9 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { UsersService } from '../../core/services/profile-service';
 
 import { User, EditUserRequest } from '../../core/models/user-models';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { TokenService } from '../../core/services/token-service';
+import { AuthService } from '../../core/services/auth-service';
 
 @Component({
   selector: 'app-profile',
@@ -17,6 +18,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class Profile implements OnInit {
   private usersService = inject(UsersService);
   private fb = inject(NonNullableFormBuilder);
+  private router = inject(Router);
+  private tokenService = inject(TokenService);
+  private authService = inject(AuthService);
 
   // USER DATA
   user = signal<User | null>(null);
@@ -31,6 +35,7 @@ export class Profile implements OnInit {
   isEditing = signal<boolean>(false);
   isPasswordFormOpen = signal<boolean>(false);
   isDeleted = signal<boolean>(false);
+  showDeleteModal = signal<boolean>(false);
 
   // MESSAGES
   errorMessage = signal<string>('');
@@ -190,17 +195,35 @@ export class Profile implements OnInit {
 
   // DELETE PROFILE
 
+  openDeleteModal(): void {
+    this.showDeleteModal.set(true);
+    this.clearMessages();
+  }
+
+  closeDeleteModal(): void {
+    if (this.isDeleting()) return;
+
+    this.showDeleteModal.set(false);
+  }
+
   deleteProfile(): void {
+    if (this.isDeleting()) return;
+
     this.isDeleting.set(true);
     this.clearMessages();
 
     this.usersService.deleteUser().subscribe({
       next: () => {
+        // Clear authentication tokens
+        this.tokenService.removeTokens();
+
         this.isDeleting.set(false);
+        this.showDeleteModal.set(false);
         this.isDeleted.set(true);
         this.user.set(null);
 
-        this.successMessage.set('Your account has been deleted.');
+        // Redirect to login
+        this.router.navigate(['/auth/login']);
       },
       error: (error) => {
         console.error('Failed to delete profile:', error);
@@ -217,5 +240,9 @@ export class Profile implements OnInit {
   clearMessages(): void {
     this.errorMessage.set('');
     this.successMessage.set('');
+  }
+
+  logout(): void {
+    this.authService.logout();
   }
 }

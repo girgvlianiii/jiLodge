@@ -99,6 +99,10 @@
               Delete account
             </a>
           </nav>
+          <button type="button" class="btn btn--outline profile__logout" (click)="logout()">
+            <span>↪</span>
+            Logout
+          </button>
         </aside>
 
         <!-- MAIN CONTENT -->
@@ -139,9 +143,7 @@
 
                 <div class="detail">
                   <span>Phone number</span>
-                  <strong>
-                    {{ currentUser.details.phoneNumber || 'Not provided' }}
-                  </strong>
+                  <strong>{{ currentUser.details.phoneNumber || 'Not provided' }}</strong>
                 </div>
 
                 <div class="detail">
@@ -157,9 +159,7 @@
 
                 <div class="detail detail--full">
                   <span>Address</span>
-                  <strong>
-                    {{ currentUser.details.address || 'Not provided' }}
-                  </strong>
+                  <strong>{{ currentUser.details.address || 'Not provided' }}</strong>
                 </div>
               </div>
             } @else {
@@ -179,7 +179,7 @@
                     @if (
                       editForm.controls.firstName.touched && editForm.controls.firstName.invalid
                     ) {
-                      <small class="field-error"> First name is required. </small>
+                      <small class="field-error">First name is required.</small>
                     }
                   </div>
 
@@ -194,7 +194,7 @@
                     />
 
                     @if (editForm.controls.lastName.touched && editForm.controls.lastName.invalid) {
-                      <small class="field-error"> Last name is required. </small>
+                      <small class="field-error">Last name is required.</small>
                     }
                   </div>
 
@@ -209,7 +209,7 @@
                     />
 
                     @if (editForm.controls.email.touched && editForm.controls.email.invalid) {
-                      <small class="field-error"> Please enter a valid email address. </small>
+                      <small class="field-error">Please enter a valid email address.</small>
                     }
                   </div>
 
@@ -314,7 +314,7 @@
                     passwordForm.controls.currentPassword.touched &&
                     passwordForm.controls.currentPassword.invalid
                   ) {
-                    <small class="field-error"> Current password is required. </small>
+                    <small class="field-error">Current password is required.</small>
                   }
                 </div>
 
@@ -332,7 +332,7 @@
                     passwordForm.controls.newPassword.touched &&
                     passwordForm.controls.newPassword.hasError('required')
                   ) {
-                    <small class="field-error"> New password is required. </small>
+                    <small class="field-error">New password is required.</small>
                   }
 
                   @if (
@@ -376,10 +376,10 @@
               <button
                 type="button"
                 class="btn btn--danger"
-                (click)="deleteProfile()"
+                (click)="openDeleteModal()"
                 [disabled]="isDeleting()"
               >
-                {{ isDeleting() ? 'Deleting...' : 'Delete account' }}
+                Delete account
               </button>
             </div>
           </section>
@@ -387,4 +387,47 @@
       </div>
     }
   </div>
+
+  <!-- DELETE CONFIRMATION MODAL -->
+  @if (showDeleteModal()) {
+    <div class="delete-modal" (click)="closeDeleteModal()">
+      <div
+        class="delete-modal__content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="delete-modal__icon">!</div>
+
+        <span class="eyebrow">DANGER ZONE</span>
+        <h2 id="delete-modal-title">Delete your account?</h2>
+
+        <p>
+          This action is permanent. Your account and associated information will be permanently
+          removed.
+        </p>
+
+        <div class="delete-modal__actions">
+          <button
+            type="button"
+            class="btn btn--outline"
+            (click)="closeDeleteModal()"
+            [disabled]="isDeleting()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="btn btn--danger"
+            (click)="deleteProfile()"
+            [disabled]="isDeleting()"
+          >
+            {{ isDeleting() ? 'Deleting...' : 'Confirm delete' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </section>

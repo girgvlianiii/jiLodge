@@ -634,3 +634,107 @@
     scroll-behavior: auto !important;
   }
 }
+
+// ========================================
+// DELETE CONFIRMATION MODAL
+// ========================================
+
+.delete-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(48, 32, 18, 0.58);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease;
+
+  &__content {
+    width: min(440px, 100%);
+    padding: 36px;
+    background: var(--color-card);
+    border: var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    animation: slideUp 0.25s ease;
+
+    h2 {
+      margin: 12px 0;
+      color: var(--color-text);
+      font-size: 25px;
+      font-weight: var(--weight-semibold);
+      letter-spacing: -0.5px;
+    }
+
+    p {
+      color: var(--color-text-muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .eyebrow {
+      color: var(--color-danger);
+    }
+  }
+
+  &__icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 20px;
+    border-radius: var(--radius-full);
+    background: rgba(177, 60, 54, 0.1);
+    color: var(--color-danger);
+    font-size: 26px;
+    font-weight: var(--weight-bold);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+
+    .btn {
+      min-width: 130px;
+    }
+  }
+}
+
+// MODAL RESPONSIVE
+
+@media (max-width: 480px) {
+  .delete-modal {
+    padding: 16px;
+
+    &__content {
+      padding: 28px 22px;
+
+      h2 {
+        font-size: 22px;
+      }
+    }
+
+    &__actions {
+      flex-direction: column-reverse;
+
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}
+
+.profile__logout {
+  width: 100%;
+  margin-top: 16px;
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+
+  &:hover {
+    background: rgba(177, 60, 54, 0.08);
+  }
+}
