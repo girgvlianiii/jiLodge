@@ -105,7 +105,7 @@
 
                 <div class="room-card__rating">
                   <i class="fa-solid fa-star"></i>
-                  <span>{{ room.averageRating || 'New' }}</span>
+                  <span>{{ (room.averageRating | number: '1.1-1') || 'New'}} </span>
 
                   <span class="room-card__reviews"> ({{ room.reviewCount }}) </span>
                 </div>

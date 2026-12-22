@@ -1,9 +1,13 @@
-
 <header class="header">
   <div class="header__container">
-
-    <a routerLink="/" class="header__logo">
-      jiLodge
+    <a routerLink="/" class="header__logo" aria-label="jiLodge">
+      <span>j</span>
+      <span>i</span>
+      <span>L</span>
+      <span>o</span>
+      <span>d</span>
+      <span>g</span>
+      <span>e</span>
     </a>
 
     <nav class="header__nav">
@@ -11,22 +15,14 @@
         Home
       </a>
 
-      <a routerLink="/hotels" routerLinkActive="active">
-        Hotels
-      </a>
+      <a routerLink="/hotels" routerLinkActive="active"> Hotels </a>
 
-      <a routerLink="/about" routerLinkActive="active">
-        About
-      </a>
+      <a routerLink="/about" routerLinkActive="active"> About </a>
 
       @if (isAuthenticated()) {
-        <a routerLink="/reservations" routerLinkActive="active">
-          My Reservations
-        </a>
+        <a routerLink="/reservations" routerLinkActive="active"> My Reservations </a>
 
-        <a routerLink="/saves" routerLinkActive="active">
-          Saved 
-        </a>
+        <a routerLink="/saves" routerLinkActive="active"> Saved </a>
       }
     </nav>
 
@@ -37,13 +33,9 @@
           <span>My Profile</span>
         </a>
       } @else {
-        <a routerLink="/auth/login" class="header__login">
-          Sign In
-        </a>
+        <a routerLink="/auth/login" class="header__login"> Sign In </a>
 
-        <a routerLink="/auth/register" class="header__register">
-          Get Started
-        </a>
+        <a routerLink="/auth/register" class="header__register"> Get Started </a>
       }
     </div>
 
@@ -53,59 +45,46 @@
       [attr.aria-expanded]="isMenuOpen()"
       (click)="toggleMenu()"
     >
-      <i [class]="isMenuOpen()
-        ? 'fa-solid fa-xmark'
-        : 'fa-solid fa-bars'"></i>
+      <i [class]="isMenuOpen() ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'"></i>
     </button>
-
   </div>
 
   @if (isMenuOpen()) {
     <nav class="header__mobile">
-
-      <a routerLink="/" routerLinkActive="active"
+      <a
+        routerLink="/"
+        routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-        (click)="closeMenu()">
+        (click)="closeMenu()"
+      >
         Home
       </a>
 
-      <a routerLink="/hotels" routerLinkActive="active" (click)="closeMenu()">
-        Hotels
-      </a>
+      <a routerLink="/hotels" routerLinkActive="active" (click)="closeMenu()"> Hotels </a>
 
-      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
-        About
-      </a>
+      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()"> About </a>
 
       @if (isAuthenticated()) {
         <a routerLink="/reservations" routerLinkActive="active" (click)="closeMenu()">
           My Reservations
         </a>
 
-        <a routerLink="/saves" routerLinkActive="active" (click)="closeMenu()">
-          Saved
-        </a>
+        <a routerLink="/saves" routerLinkActive="active" (click)="closeMenu()"> Saved </a>
 
-        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()">
-          My Profile
-        </a>
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeMenu()"> My Profile </a>
       }
 
       <div class="header__mobile-actions">
         @if (isAuthenticated()) {
           <!-- Authenticated users already have their profile link above. -->
         } @else {
-          <a routerLink="/auth/login" (click)="closeMenu()">
-            Sign In
-          </a>
+          <a routerLink="/auth/login" (click)="closeMenu()"> Sign In </a>
 
           <a routerLink="/auth/register" class="header__register" (click)="closeMenu()">
             Get Started
           </a>
         }
       </div>
-
     </nav>
   }
 </header>
-
